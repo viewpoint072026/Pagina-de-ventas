@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { cloneElement, useEffect, useId, useMemo, useRef, useState } from "react";
 import { api, API_URL, errorMessage } from "@/lib/api";
 import { cx, formatCop } from "@/lib/format";
 import { useToast } from "@/components/store/toast";
@@ -205,13 +205,16 @@ export function ProductForm({ initial }: { initial?: AdminProduct }) {
   );
 }
 
-function Field({ label, hint, className, children }: { label: string; hint?: string; className?: string; children: React.ReactNode }) {
+/** Etiqueta enlazada por id (no envolvente): el lector de pantalla anuncia solo el nombre del campo. */
+function Field({ label, hint, className, children }: { label: string; hint?: string; className?: string; children: React.ReactElement<{ id?: string; "aria-describedby"?: string }> }) {
+  const id = useId();
+  const hintId = hint ? `${id}-hint` : undefined;
   return (
-    <label className={cx("block", className)}>
-      <span className="label">{label}</span>
-      {children}
-      {hint && <span className="mt-1 block text-xs text-mute">{hint}</span>}
-    </label>
+    <div className={cx("block", className)}>
+      <label htmlFor={id} className="label">{label}</label>
+      {cloneElement(children, { id, "aria-describedby": hintId })}
+      {hint && <span id={hintId} className="mt-1 block text-xs text-mute">{hint}</span>}
+    </div>
   );
 }
 

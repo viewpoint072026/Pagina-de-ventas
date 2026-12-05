@@ -169,6 +169,11 @@ describe("Catálogo, carrito y pedidos (e2e)", () => {
       const bad = await ctx.http().put(`/admin/products/${c.body.id}`).set(bearer(a.token)).send({ ...body, compareAtPrice: 1000 });
       expect(bad.status).toBe(400);
 
+      // Un segundo producto con el mismo nombre recibe otro slug y otros SKU.
+      const twin = await ctx.http().post("/admin/products").set(bearer(a.token)).send(body);
+      expect(twin.status).toBe(201);
+      expect(twin.body.slug).not.toBe(c.body.slug);
+
       expect((await ctx.http().delete(`/admin/products/${c.body.id}`).set(bearer(a.token))).body).toEqual({ deleted: true });
     });
 

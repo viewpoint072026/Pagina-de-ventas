@@ -18,27 +18,40 @@ export function CouponForm({ quote }: { quote: Quote | null }) {
           <span className="font-semibold">{couponCode}</span>
           {c && <span className={c.valid ? "text-ok" : "text-sale"}>· {c.message}</span>}
         </span>
-        <button onClick={() => setCouponCode("")} className="text-xs underline underline-offset-4">
+        <button type="button" onClick={() => setCouponCode("")} className="text-xs underline underline-offset-4">
           Quitar
         </button>
       </div>
     );
   }
+  // Sin <form> propio: este bloque también vive dentro del formulario del checkout.
+  const apply = () => {
+    if (value.trim()) setCouponCode(value.trim().toUpperCase());
+    setValue("");
+  };
   return (
-    <form
-      className="flex gap-2"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (value.trim()) setCouponCode(value.trim().toUpperCase());
-        setValue("");
-      }}
-    >
+    <div className="flex gap-2" role="group" aria-label="Cupón de descuento">
       <label htmlFor="coupon" className="sr-only">
         Cupón de descuento
       </label>
-      <input id="coupon" value={value} onChange={(e) => setValue(e.target.value)} placeholder="Cupón de descuento" className="field h-11 uppercase placeholder:normal-case" maxLength={40} />
-      <button className="btn-outline h-11 px-4">Aplicar</button>
-    </form>
+      <input
+        id="coupon"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            apply();
+          }
+        }}
+        placeholder="Cupón de descuento"
+        className="field h-11 uppercase placeholder:normal-case"
+        maxLength={40}
+      />
+      <button type="button" onClick={apply} className="btn-outline h-11 px-4">
+        Aplicar
+      </button>
+    </div>
   );
 }
 

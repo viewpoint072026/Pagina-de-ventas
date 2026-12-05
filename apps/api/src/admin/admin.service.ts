@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { Prisma, type OrderStatus } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
@@ -163,8 +164,10 @@ export class AdminService {
     };
   }
 
+  /** SKU legible + 4 caracteres del hash del slug completo: dos productos con nombres parecidos no chocan. */
   private sku(slug: string, size: string, color: string) {
-    return `${slug.slice(0, 18)}-${slugify(color).slice(0, 8)}-${slugify(size)}`.toUpperCase();
+    const tag = createHash("sha256").update(slug).digest("hex").slice(0, 4);
+    return `${slug.slice(0, 14)}-${tag}-${slugify(color).slice(0, 8)}-${slugify(size)}`.toUpperCase();
   }
 
   async createProduct(dto: ProductInputDto) {
