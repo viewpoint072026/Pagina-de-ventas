@@ -82,7 +82,7 @@ describe("Catálogo, carrito y pedidos (e2e)", () => {
       const v = await variantWithStock(ctx, 5);
       const res = await order([{ variantId: v.id, quantity: 2 }]);
       expect(res.status).toBe(201);
-      expect(res.body.order.number).toMatch(/^NA-\d{6}-[A-Z0-9]{4}$/);
+      expect(res.body.order.number).toMatch(/^CN-\d{6}-[A-Z0-9]{4}$/);
       expect(res.body.order.total).toBe(res.body.order.subtotal + res.body.order.shippingCost - res.body.order.discount);
       expect(res.body.payment).toEqual({ type: "none" });
       expect(res.body.order.accessTokenHash).toBeUndefined();

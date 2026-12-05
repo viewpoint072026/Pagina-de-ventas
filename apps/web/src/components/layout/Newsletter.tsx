@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { api, errorMessage } from "@/lib/api";
 import { useToast } from "../store/toast";
 import { ArrowRight } from "../icons";
 
 export function NewsletterForm({ dark }: { dark?: boolean }) {
+  // Puede aparecer dos veces en la misma página (sección y pie): cada campo necesita su propio id.
+  const inputId = useId();
   const { notify } = useToast();
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
@@ -32,11 +34,11 @@ export function NewsletterForm({ dark }: { dark?: boolean }) {
       }}
     >
       <div className={`flex border-b ${dark ? "border-steel-500 focus-within:border-paper" : "border-ink"} transition-colors`}>
-        <label htmlFor="newsletter-email" className="sr-only">
+        <label htmlFor={inputId} className="sr-only">
           Correo electrónico
         </label>
         <input
-          id="newsletter-email"
+          id={inputId}
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}

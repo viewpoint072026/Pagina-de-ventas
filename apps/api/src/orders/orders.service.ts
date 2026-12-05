@@ -178,10 +178,10 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     return { order: this.present(order), token, payment };
   }
 
-  /** Número legible y único: NA-AAMMDD-XXXX. */
+  /** Número legible y único: CN-AAMMDD-XXXX. */
   private async nextNumber(tx: Tx) {
     const d = new Date();
-    const prefix = `NA-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+    const prefix = `CN-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
     for (let i = 0; i < 5; i++) {
       const n = `${prefix}-${randomBytes(2).toString("hex").toUpperCase()}`;
       if (!(await tx.order.findUnique({ where: { number: n }, select: { id: true } }))) return n;

@@ -57,8 +57,8 @@ export function Header({ freeShippingFrom = 250000 }: { freeShippingFrom?: numbe
           <button className="-ml-2 p-2 lg:hidden" onClick={() => setMenu(true)} aria-label="Abrir menú">
             <MenuIcon />
           </button>
-          <Logo className="lg:mr-10" />
-          <nav className="hidden h-full items-stretch gap-7 lg:flex" aria-label="Principal">
+          <Logo className="shrink-0 lg:mr-6 xl:mr-10" />
+          <nav className="hidden h-full items-stretch gap-5 lg:flex xl:gap-7" aria-label="Principal">
             {NAV.map((n) => {
               const key = n.label === "Mujer" ? "mujer" : n.label === "Hombre" ? "hombre" : null;
               return (

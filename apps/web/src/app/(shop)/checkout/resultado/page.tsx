@@ -105,7 +105,7 @@ function Result() {
         </h1>
         <p className="mt-3 text-sm text-mute">
           {paid && `Tu pago fue aprobado. Te enviamos la confirmación a ${order.email}.`}
-          {cod && !paid && order.status !== "CANCELLED" && `Pagarás ${order.paymentLabel.toLowerCase()} al recibir. Te escribiremos a ${order.email} cuando despachemos.`}
+          {cod && !paid && order.status !== "CANCELLED" && `Pagarás en efectivo o con datáfono al recibir tu pedido. Te escribiremos a ${order.email} cuando despachemos.`}
           {waiting && "La pasarela todavía no confirma la transacción. Esta página se actualiza sola; también te avisaremos por correo."}
           {failed && "La pasarela rechazó o anuló el pago. Puedes intentarlo de nuevo, con otro medio, mientras el pedido siga reservado."}
           {order.status === "CANCELLED" && "El tiempo para pagar venció o el pedido se canceló, y liberamos los productos."}

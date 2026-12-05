@@ -24,7 +24,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const { product: p } = await serverGet<Data>(`/catalog/products/${encodeURIComponent(slug)}`);
   return {
-    title: `${p.name} · ${p.brand.name}`,
+    // La plantilla del layout ya añade el nombre de la tienda: no repetirlo si la marca es la casa.
+    title: p.brand.name === SITE.name ? p.name : `${p.name} · ${p.brand.name}`,
     description: `${p.description.slice(0, 150)} ${formatCop(p.price)}.`,
     alternates: { canonical: `/producto/${p.slug}` },
     openGraph: { title: p.name, description: p.description.slice(0, 200), images: p.images.slice(0, 1).map((i) => ({ url: i.url, width: 1200, height: 1500, alt: i.alt })) },
