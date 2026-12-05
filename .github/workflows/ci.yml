@@ -1,0 +1,61 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: tienda, POSTGRES_PASSWORD: tienda, POSTGRES_DB: tienda_test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tienda" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://tienda:tienda@localhost:5432/tienda_test?schema=public
+      JWT_ACCESS_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx prisma migrate deploy
+        working-directory: apps/api
+      - run: npm run build -w @tienda/api
+      - run: npm test -w @tienda/api
+      - run: npm run test:e2e -w @tienda/api
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint -w @tienda/web
+      - run: npm run build -w @tienda/web
+
+  # Construye las imágenes de producción (sin publicarlas) para detectar roturas del Dockerfile.
+  docker:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { name: api, file: apps/api/Dockerfile, target: runtime }
+          - { name: api-tools, file: apps/api/Dockerfile, target: tools }
+          - { name: web, file: apps/web/Dockerfile, target: runtime }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          push: false
+          tags: tienda-${{ matrix.name }}:ci
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}

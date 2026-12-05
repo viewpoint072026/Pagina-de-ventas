@@ -1,0 +1,16 @@
+# Servicios locales de desarrollo: PostgreSQL (con base de pruebas) y bandeja de correo.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: tienda
+      POSTGRES_PASSWORD: tienda
+      POSTGRES_DB: tienda
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data, ./infra/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro]
+  # Todo lo que envía la API con MAIL_DRIVER=smtp y SMTP_URL=smtp://localhost:1025 se ve en http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports: ["1025:1025", "8025:8025"]
+volumes:
+  pgdata:

@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+/* =========================================================
+   Identidad visual · negro, blanco, grises y acentos metálicos.
+   ========================================================= */
+@theme {
+  --color-ink: #0a0a0b;
+  --color-ink-2: #141416;
+  --color-ink-3: #1d1d20;
+  --color-paper: #fafaf9;
+  --color-bone: #f1f0ee;
+  --color-line: #e4e3e0;
+  --color-mute: #76757a;
+  --color-steel-300: #d4d6da;
+  --color-steel-400: #b4b8bf;
+  --color-steel-500: #8e939b;
+  --color-chrome: #c9ccd1;
+  --color-gold: #b8a27a;
+  --color-sale: #b42318;
+  --color-ok: #166534;
+
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-syncopate);
+
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-up: fade-up 0.7s var(--ease-lux) both;
+  --animate-fade-in: fade-in 0.5s ease both;
+  --animate-slide-in: slide-in 0.45s var(--ease-lux) both;
+  --animate-shine: shine 5s linear infinite;
+  --animate-slide-in-left: slide-in-left 0.45s var(--ease-lux) both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-in {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes slide-in-left {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes shine {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-paper text-ink font-sans antialiased; font-feature-settings: "ss01", "cv11"; }
+  ::selection { background: #0a0a0b; color: #fafaf9; }
+  :focus-visible { outline: 2px solid #0a0a0b; outline-offset: 2px; }
+  input, select, textarea, button { font: inherit; }
+}
+
+@utility container-x { @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10; }
+@utility eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.28em] text-mute; }
+@utility h-display { @apply font-display uppercase tracking-[0.08em]; }
+/* Texto con brillo metálico sutil */
+@utility metal-text {
+    background: linear-gradient(100deg, #8e939b 0%, #f4f5f6 22%, #9ea3ab 40%, #e6e8eb 60%, #8e939b 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    @apply animate-shine;
+  }
+@utility metal-line { background: linear-gradient(90deg, transparent, #c9ccd1, transparent); height: 1px; }
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 px-6 h-12 text-[13px] font-semibold uppercase tracking-[0.16em] transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+@utility btn-primary { @apply btn bg-ink text-paper hover:bg-ink-3 active:scale-[0.99]; }
+@utility btn-outline { @apply btn border border-ink text-ink hover:bg-ink hover:text-paper; }
+@utility btn-light { @apply btn bg-paper text-ink hover:bg-white; }
+@utility btn-ghost-light { @apply btn border border-white/40 text-white backdrop-blur-sm hover:bg-white hover:text-ink; }
+@utility btn-sm { @apply h-9 px-4 text-[11px]; }
+@utility field { @apply block w-full h-12 border border-line bg-white px-4 text-sm text-ink placeholder:text-steel-500 transition-colors focus:border-ink focus:outline-none; }
+@utility field-area { @apply field h-auto min-h-28 py-3; }
+@utility label { @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-ink; }
+@utility error-text { @apply mt-1 text-xs text-sale; }
+@utility chip { @apply inline-flex items-center gap-1.5 border border-line bg-white px-3 h-9 text-xs font-medium transition-colors hover:border-ink; }
+@utility chip-on { @apply border-ink bg-ink text-paper; }
+@utility badge { @apply inline-flex items-center px-2 h-6 text-[10px] font-bold uppercase tracking-[0.16em]; }
+@utility card { @apply border border-line bg-white; }
+@utility glass { @apply bg-white/75 backdrop-blur-xl; }
+@utility skeleton { @apply animate-pulse bg-bone; }
+@utility link-underline { @apply relative after:absolute after:left-0 after:-bottom-0.5 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-500 hover:after:origin-left hover:after:scale-x-100; }
+
+@layer components {
+  .prose-legal h2 { @apply mt-10 mb-3 text-lg font-semibold; }
+  .prose-legal p, .prose-legal li { @apply text-[15px] leading-7 text-ink/80; }
+  .prose-legal ul { @apply list-disc pl-5 space-y-1.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

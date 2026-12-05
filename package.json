@@ -1,0 +1,17 @@
+{
+  "name": "tienda-moda",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w @tienda/web",
+    "dev:api": "npm run dev -w @tienda/api",
+    "build": "npm run build -w @tienda/api && npm run build -w @tienda/web",
+    "lint": "npm run lint -w @tienda/web",
+    "test": "npm test -w @tienda/api && npm run test:e2e -w @tienda/api",
+    "db:migrate": "npm run prisma:migrate -w @tienda/api",
+    "db:seed": "npm run seed -w @tienda/api",
+    "postinstall": "prisma generate --schema apps/api/prisma/schema.prisma"
+  }
+}
