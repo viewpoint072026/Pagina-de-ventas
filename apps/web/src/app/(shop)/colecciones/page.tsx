@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "@/components/icons";
-import { serverGet } from "@/lib/server";
+import { serverTry } from "@/lib/server";
 import type { Collection } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Colecciones", description: "Explora nuestras colecciones de temporada.", alternates: { canonical: "/colecciones" } };
 export const revalidate = 300;
 
 export default async function CollectionsPage() {
-  const cols = await serverGet<Collection[]>("/catalog/collections", { revalidate: 300 });
+  // En el build no hay API: la página se genera vacía y se regenera (ISR) al responder la API.
+  const cols = await serverTry<Collection[]>("/catalog/collections", [], 300);
   return (
     <div className="container-x pt-10">
       <p className="eyebrow">Editorial</p>

@@ -40,8 +40,6 @@ RUN npm ci --omit=dev -w @tienda/api --include-workspace-root --ignore-scripts \
 FROM base AS runtime
 ENV NODE_ENV=production PORT=4000
 COPY --from=prod-deps /app/node_modules ./node_modules
-# Paquetes que npm no eleva a la raíz (p. ej. nodemailer con versión fijada) quedan en el workspace.
-COPY --from=prod-deps /app/apps/api/node_modules ./apps/api/node_modules
 # Cliente de Prisma generado (incluye el motor de consultas para Debian/OpenSSL 3).
 COPY --from=build /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=build /app/apps/api/dist ./apps/api/dist
