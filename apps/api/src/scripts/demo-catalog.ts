@@ -67,7 +67,7 @@ export const CATEGORIES = [
 ];
 
 export const BRANDS = [
-  { slug: "nova-atelier", name: "NOVA Atelier", description: "Línea principal de la casa: básicos premium y sastrería contemporánea." },
+  { slug: "cami-y-nick", name: "Cami y Nick", description: "Línea principal de la casa: básicos premium y sastrería contemporánea." },
   { slug: "andes-denim", name: "Andes Denim Co.", description: "Denim de alta densidad confeccionado en Medellín." },
   { slug: "linea-norte", name: "Línea Norte", description: "Prendas técnicas y urbanas para el día a día." },
   { slug: "kora-studio", name: "Kora Studio", description: "Moda femenina de autor con tejidos naturales." },
@@ -141,7 +141,7 @@ const P = (p: Omit<DemoProduct, "images"> & { photos: string[] }): DemoProduct =
 
 export const PRODUCTS: DemoProduct[] = [
   // ----------------------------------------------------------- camisetas
-  P({ slug: "camiseta-essential-pima", name: "Camiseta Essential Pima", brand: "nova-atelier", category: "camisetas", collection: "monocromo", gender: "HOMBRE", price: 79900, isFeatured: true, soldCount: 412,
+  P({ slug: "camiseta-essential-pima", name: "Camiseta Essential Pima", brand: "cami-y-nick", category: "camisetas", collection: "monocromo", gender: "HOMBRE", price: 79900, isFeatured: true, soldCount: 412,
     description: "La base de cualquier armario. Algodón pima peruano de fibra larga, tacto sedoso y cuello que no se deforma con los lavados.",
     details: ["100% algodón pima, 180 g/m²", "Corte regular", "Cuello redondo reforzado con rib", "Lavar a máquina en frío"], photos: [a(0), a(28)], colors: ["blanco", "negro", "gris"], sizes: TOP_M }),
   P({ slug: "camiseta-oversize-studio", name: "Camiseta Oversize Studio", brand: "linea-norte", category: "camisetas", collection: "urbano-tecnico", gender: "UNISEX", price: 89900, isNew: true, soldCount: 156,
@@ -150,14 +150,14 @@ export const PRODUCTS: DemoProduct[] = [
   P({ slug: "camiseta-grafica-signal", name: "Camiseta Gráfica Signal", brand: "linea-norte", category: "camisetas", gender: "UNISEX", price: 69900, compareAtPrice: 99900, soldCount: 233,
     description: "Estampado frontal en tinta a base de agua, suave al tacto y resistente al lavado. Edición limitada.",
     details: ["100% algodón", "Estampado serigráfico base agua", "Corte relajado", "Lavar al revés"], photos: [a(1), a(27)], colors: ["negro"], sizes: TOP }),
-  P({ slug: "camiseta-heavyweight-salvia", name: "Camiseta Heavyweight", brand: "nova-atelier", category: "camisetas", gender: "UNISEX", price: 84900, soldCount: 98,
+  P({ slug: "camiseta-heavyweight-salvia", name: "Camiseta Heavyweight", brand: "cami-y-nick", category: "camisetas", gender: "UNISEX", price: 84900, soldCount: 98,
     description: "Algodón de alto gramaje con acabado lavado en prenda. Cuello ancho y costuras dobles para mayor durabilidad.",
     details: ["100% algodón, 260 g/m²", "Lavado en prenda: no encoge", "Costura doble en mangas y ruedo"], photos: [a(8), a(47)], colors: ["salvia", "negro", "crudo"], sizes: TOP }),
   P({ slug: "camiseta-vintage-wash-mujer", name: "Camiseta Vintage Wash", brand: "kora-studio", category: "camisetas", gender: "MUJER", price: 64900, isNew: true, soldCount: 61,
     description: "Corte recto y ligeramente corto, con lavado vintage que le da un color único a cada pieza.",
     details: ["100% algodón", "Corte recto semi-crop", "Lavado enzimático"], photos: [b(20), a(44)], colors: ["azulClaro", "blanco"], sizes: TOP }),
   // ------------------------------------------------------------- camisas
-  P({ slug: "camisa-oxford-slim", name: "Camisa Oxford Slim", brand: "nova-atelier", category: "camisas", collection: "sastreria-moderna", gender: "HOMBRE", price: 149900, soldCount: 187,
+  P({ slug: "camisa-oxford-slim", name: "Camisa Oxford Slim", brand: "cami-y-nick", category: "camisas", collection: "sastreria-moderna", gender: "HOMBRE", price: 149900, soldCount: 187,
     description: "Tejido oxford de algodón con cuello button-down. Entallada sin apretar: funciona con traje o con jean.",
     details: ["100% algodón oxford", "Corte slim", "Botones de nácar sintético", "Planchado fácil"], photos: [a(50), a(19)], colors: ["blanco", "azulClaro"], sizes: TOP_M }),
   P({ slug: "camisa-denim-chambray", name: "Camisa Denim Chambray", brand: "andes-denim", category: "camisas", collection: "denim-lab", gender: "UNISEX", price: 159900, compareAtPrice: 189900, soldCount: 144,
@@ -167,10 +167,10 @@ export const PRODUCTS: DemoProduct[] = [
     description: "Franela cepillada por ambas caras, cálida y suave. Para usar abierta sobre una camiseta o cerrada con chaqueta.",
     details: ["100% algodón franela", "Cepillado doble cara", "Corte regular"], photos: [b(11)], colors: ["grafito", "vinotinto"], sizes: TOP_M }),
   // ---------------------------------------------------------- pantalones
-  P({ slug: "pantalon-chino-tapered", name: "Pantalón Chino Tapered", brand: "nova-atelier", category: "pantalones", gender: "HOMBRE", price: 169900, soldCount: 265,
+  P({ slug: "pantalon-chino-tapered", name: "Pantalón Chino Tapered", brand: "cami-y-nick", category: "pantalones", gender: "HOMBRE", price: 169900, soldCount: 265,
     description: "Chino de algodón con un toque de elastano, cintura media y bota que se estrecha hacia el tobillo.",
     details: ["98% algodón, 2% elastano", "Corte tapered", "Bolsillos traseros con ojal"], photos: [a(22)], colors: ["khaki", "navy", "negro"], sizes: WAIST }),
-  P({ slug: "pantalon-sastre-negro", name: "Pantalón Sastre", brand: "nova-atelier", category: "pantalones", collection: "monocromo", gender: "UNISEX", price: 189900, soldCount: 122,
+  P({ slug: "pantalon-sastre-negro", name: "Pantalón Sastre", brand: "cami-y-nick", category: "pantalones", collection: "monocromo", gender: "UNISEX", price: 189900, soldCount: 122,
     description: "Pantalón de vestir con pinza frontal y caída recta. Tejido con memoria que se recupera de las arrugas.",
     details: ["Poliéster reciclado y viscosa", "Pinza frontal", "Pretina con botón interno"], photos: [a(21)], colors: ["negro", "grafito"], sizes: WAIST }),
   P({ slug: "pantalon-wide-leg-rayas", name: "Pantalón Wide Leg Rayas", brand: "kora-studio", category: "pantalones", gender: "MUJER", price: 179900, isNew: true, soldCount: 74,
@@ -214,17 +214,17 @@ export const PRODUCTS: DemoProduct[] = [
   P({ slug: "blazer-cuadros-gales", name: "Blazer Príncipe de Gales", brand: "kora-studio", category: "chaquetas", collection: "sastreria-moderna", gender: "MUJER", price: 349900, soldCount: 95, isFeatured: true,
     description: "Blazer oversize con estampado príncipe de Gales y hombreras suaves. Viste un jean o un vestido.",
     details: ["Poliéster y viscosa", "Corte oversize", "Hombreras suaves", "Un botón"], photos: [a(66), b(19)], colors: ["gris"], sizes: TOP }),
-  P({ slug: "blazer-negro-slim", name: "Blazer Slim", brand: "nova-atelier", category: "chaquetas", collection: "sastreria-moderna", gender: "HOMBRE", price: 399900, soldCount: 131,
+  P({ slug: "blazer-negro-slim", name: "Blazer Slim", brand: "cami-y-nick", category: "chaquetas", collection: "sastreria-moderna", gender: "HOMBRE", price: 399900, soldCount: 131,
     description: "Sastrería contemporánea: hombro natural, solapa de muesca y largo corto. De la oficina a la noche.",
     details: ["Lana fría con elastano", "Corte slim", "Forro parcial", "Dos botones"], photos: [a(53), a(43)], colors: ["negro", "navy"], sizes: TOP_M }),
   // ----------------------------------------------------------- sudaderas
   P({ slug: "hoodie-essential-gris", name: "Hoodie Essential", brand: "linea-norte", category: "sudaderas", collection: "urbano-tecnico", gender: "UNISEX", price: 159900, soldCount: 389, isFeatured: true,
     description: "Felpa perchada por dentro, capucha de doble capa y bolsillo canguro. El hoodie que no te vas a querer quitar.",
     details: ["80% algodón, 20% poliéster", "Felpa perchada 330 g/m²", "Capucha doble capa"], photos: [a(5), b(12)], colors: ["gris", "negro"], sizes: TOP }),
-  P({ slug: "hoodie-arena", name: "Hoodie Relaxed", brand: "nova-atelier", category: "sudaderas", gender: "UNISEX", price: 169900, isNew: true, soldCount: 72,
+  P({ slug: "hoodie-arena", name: "Hoodie Relaxed", brand: "cami-y-nick", category: "sudaderas", gender: "UNISEX", price: 169900, isNew: true, soldCount: 72,
     description: "Corte relajado con hombro caído y tono arena teñido en prenda.",
     details: ["100% algodón French terry", "Teñido en prenda", "Fit relajado"], photos: [b(10)], colors: ["arena"], sizes: TOP }),
-  P({ slug: "buzo-crewneck-blanco", name: "Buzo Crewneck", brand: "nova-atelier", category: "sudaderas", collection: "monocromo", gender: "UNISEX", price: 139900, soldCount: 205,
+  P({ slug: "buzo-crewneck-blanco", name: "Buzo Crewneck", brand: "cami-y-nick", category: "sudaderas", collection: "monocromo", gender: "UNISEX", price: 139900, soldCount: 205,
     description: "Buzo cuello redondo de felpa suave. Limpio, sin logos, fácil de combinar.",
     details: ["80% algodón, 20% poliéster", "Rib en puños y ruedo"], photos: [a(25)], colors: ["blanco", "gris", "negro"], sizes: TOP }),
   P({ slug: "sweater-tejido-naranja", name: "Sweater Tejido", brand: "kora-studio", category: "sudaderas", gender: "MUJER", price: 149900, compareAtPrice: 179900, soldCount: 117,
@@ -271,7 +271,7 @@ export const PRODUCTS: DemoProduct[] = [
   P({ slug: "gorra-washed", name: "Gorra Washed", brand: "linea-norte", category: "accesorios", gender: "UNISEX", price: 79900, soldCount: 248,
     description: "Gorra de seis paneles en algodón lavado con cierre ajustable metálico.",
     details: ["100% algodón lavado", "Seis paneles", "Ajuste metálico"], photos: [b(23), b(22)], colors: ["grafito", "blanco"], sizes: ONE }),
-  P({ slug: "gorro-tejido", name: "Gorro Tejido", brand: "nova-atelier", category: "accesorios", gender: "UNISEX", price: 59900, soldCount: 109,
+  P({ slug: "gorro-tejido", name: "Gorro Tejido", brand: "cami-y-nick", category: "accesorios", gender: "UNISEX", price: 59900, soldCount: 109,
     description: "Gorro de punto acanalado con doblez. Suave, abrigado y sin picazón.",
     details: ["Acrílico suave", "Punto acanalado", "Talla única"], photos: [a(52)], colors: ["negro", "rosa"], sizes: ONE }),
 ];

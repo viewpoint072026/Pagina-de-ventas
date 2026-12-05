@@ -1,5 +1,5 @@
 export const SITE = {
-  name: process.env.NEXT_PUBLIC_STORE_NAME ?? "NOVA ATELIER",
+  name: process.env.NEXT_PUBLIC_STORE_NAME ?? "Cami y Nick",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
   tagline: "Moda contemporánea diseñada en Colombia",
   description: "Tienda de moda premium: camisetas, jeans, chaquetas, calzado y accesorios para hombre y mujer. Envíos a toda Colombia y pagos seguros.",
@@ -8,7 +8,7 @@ export const SITE = {
   address: "Cra. 11 #93-07, Bogotá, Colombia",
   hours: "Lunes a sábado, 9:00 a. m. – 7:00 p. m.",
   // Datos legales: reemplazar por los de la empresa antes de publicar.
-  legalName: "NOVA ATELIER S.A.S. (datos de demostración)",
+  legalName: "CAMI Y NICK S.A.S. (datos de demostración)",
   nit: "900.000.000-0",
 };
 

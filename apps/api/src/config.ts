@@ -32,7 +32,7 @@ export function loadConfig() {
     webUrl: trimSlash(process.env.PUBLIC_WEB_URL ?? webOrigins[0]),
     /** URL pública de la API: webhooks de las pasarelas y archivos subidos. */
     apiPublicUrl: trimSlash(process.env.API_PUBLIC_URL ?? `http://localhost:${port}`),
-    storeName: process.env.STORE_NAME ?? "NOVA ATELIER",
+    storeName: process.env.STORE_NAME ?? "Cami y Nick",
     accessSecret,
     accessTtl: process.env.ACCESS_TOKEN_TTL ?? "15m",
     refreshTtlDays: Number(process.env.REFRESH_TOKEN_TTL_DAYS ?? 30),
@@ -42,7 +42,7 @@ export function loadConfig() {
     mail: {
       driver: mailDriver as "console" | "smtp",
       smtpUrl,
-      from: process.env.MAIL_FROM ?? "NOVA ATELIER <no-reply@tienda.local>",
+      from: process.env.MAIL_FROM ?? "Cami y Nick <no-reply@tienda.local>",
       replyTo: process.env.MAIL_REPLY_TO || undefined,
     },
     shipping: {

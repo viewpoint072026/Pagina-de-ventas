@@ -61,7 +61,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <aside className={cx("fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col bg-ink py-6 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0", open ? "translate-x-0" : "-translate-x-full")}>
         <div className="mb-8 flex items-center justify-between px-6">
           <div>
-            <p className="font-display text-sm font-bold tracking-[0.3em] text-paper">{SITE.name.split(" ")[0]}</p>
+            <p className="font-display text-sm font-bold uppercase tracking-[0.3em] text-paper">{SITE.name}</p>
             <p className="mt-1 text-[10px] uppercase tracking-[0.3em] text-steel-500">Administración</p>
           </div>
           <button onClick={() => setOpen(false)} className="text-paper lg:hidden" aria-label="Cerrar menú"><CloseIcon /></button>

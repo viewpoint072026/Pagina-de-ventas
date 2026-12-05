@@ -1,4 +1,4 @@
-# NOVA ATELIER · Tienda de moda en línea
+# Cami y Nick · Tienda de moda en línea
 
 Tienda de ropa con estética premium (negro, blanco, grises y acentos metálicos) para Colombia: precios en COP, pagos con Wompi, Mercado Pago, PayU o contra entrega, y un panel de administración independiente.
 
