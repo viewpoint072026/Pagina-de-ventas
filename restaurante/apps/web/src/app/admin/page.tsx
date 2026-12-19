@@ -69,7 +69,7 @@ export default function AdminSummary() {
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <Panel title="Próximas reservas" description="Las que siguen hoy, por hora de llegada.">
+            <Panel title="Próximas reservas" description="Las que siguen hoy, por hora de llegada." actions={<Link href="/admin/reservas" className="text-[13px] font-semibold text-primary hover:underline">Ver agenda</Link>}>
               {s.reservations.upcoming.length === 0 ? (
                 <p className="text-sm text-muted">No hay más reservas por hoy.</p>
               ) : (

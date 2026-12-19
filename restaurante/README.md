@@ -15,7 +15,8 @@ Es la misma tecnología de la tienda Cami y Nick, en un monorepo propio (npm wor
 | --- | --- |
 | 1. Base del proyecto y diseño | ✅ |
 | 2. Modelo de datos, API base y panel | ✅ |
-| 3 a 10 | Pendientes (ver el plan) |
+| 4. Reservas y lista de espera | ✅ |
+| 3 y 5 a 10 | Pendientes (ver el plan) |
 
 Las secciones que todavía no existen (menú, reservas, pedidos, eventos…) muestran «Próximamente» para que la navegación funcione desde ya.
 
@@ -86,6 +87,30 @@ Convenciones: precios en COP como enteros; textos traducibles con el campo en es
 
 **Contenido de demostración** (`npm run seed -w @restaurante/api`, idempotente): Casa Leña con sedes en Chapinero (Bogotá, principal) y El Poblado (Medellín, con cierre entre almuerzo y cena), festivos de fin de año, 60 platos en 10 categorías en español e inglés con fotos, etiquetas, alérgenos y modificadores, degustación de 7 tiempos con maridaje, 4 eventos, 3 personas del equipo, 25 reseñas (3 por moderar), 12 fotos de galería, cupones `BIENVENIDA10` y `RECOGEENTIENDA`, y la operación de ejemplo del día (reservas, lista de espera y pedidos de hoy y de la última semana) para que el resumen del panel tenga datos. Cada seed regenera la operación del día. `npm run seed -w @restaurante/api -- --remove-demo` borra todo lo demo y conserva lo real.
 
+## Reservas (tarea 4)
+
+**Sitio:** `/reservas` (`/en/reservations`) es un formulario por pasos que pide una o dos cosas por pantalla: 1) sede, personas y día (los cerrados y festivos aparecen tachados), 2) zona y hora con la disponibilidad real agrupada en mañana, tarde y noche, 3) datos (nombre, celular, correo, ocasión, notas y política de datos) y 4) confirmación con código, «Agregar al calendario» (Google o archivo `.ics`), WhatsApp y cómo llegar. Las horas sin cupo se ven tachadas y al tocarlas se ofrece la **lista de espera** para esa hora. `?sede=medellin` abre el formulario con esa sede. `/reservas/gestionar?c=…&t=…` (el enlace del correo) muestra la reserva y permite cambiarla o cancelarla sin cuenta.
+
+**Motor de disponibilidad** (`apps/api/src/reservations/availability.ts`, con pruebas unitarias): franjas cada 30 minutos desde la apertura hasta una hora antes del cierre (también después de medianoche); una fecha especial reemplaza el horario semanal. Cada zona del salón recibe como máximo su capacidad de personas a la vez y un grupo no puede pasar el máximo de la zona. Una reserva ocupa su zona 90 minutos (hasta 2 personas), 120 (hasta 6) o 150 (más de 6), así que también cuenta para las franjas siguientes. En línea: mínimo 60 minutos de anticipación, hasta 60 días adelante y grupos de hasta 12 (más grandes, por WhatsApp). Al reservar se toma un candado de PostgreSQL por sede y fecha, para que dos personas no se queden con el último cupo.
+
+**Correos** en el idioma del cliente: confirmación con enlace para cambiar o cancelar, cambio, cancelación (también cuando cancela el restaurante), recordatorio unas 24 horas antes (la API lo revisa cada 15 minutos y lo envía una sola vez), ingreso a la lista de espera y «se liberó una mesa». El enlace lleva un token secreto que se guarda como SHA-256; si el panel mueve la reserva y avisa, el correo trae un enlace nuevo y el anterior deja de servir.
+
+| Ruta | Quién | Qué hace |
+| --- | --- | --- |
+| `GET /reservations/options?lang=` | Público | Sedes activas con zonas, horario, festivos y reglas (anticipación, días, grupo máximo). |
+| `GET /reservations/availability?location=&date=&party=&lang=` | Público | Franjas del día con las zonas que tienen cupo para ese grupo. |
+| `POST /reservations` | Público (sesión opcional) | Crea la reserva confirmada. Con sesión queda en la cuenta del cliente. Responde 409 si la hora se acaba de llenar. |
+| `POST /reservations/waitlist` | Público | Lista de espera para una hora; responde la posición del día. |
+| `POST /reservations/manage`, `PATCH /reservations/manage`, `POST /reservations/manage/cancel` | Código + token | Ver, cambiar (vuelve a revisar el cupo) o cancelar desde el enlace del correo. |
+| `GET /me/reservations` | Sesión | Reservas del cliente (para «Mis reservas» de la tarea 8). |
+| `GET /admin/reservations/day?date=&location=` | Admin | Agenda del día, totales, ocupación por franja y zona, y lista de espera con «hay cupo» cuando una cancelación libera lugar. |
+| `GET /admin/reservations/month?month=&location=`, `GET /admin/reservations/search?q=` | Admin | Calendario del mes y búsqueda por nombre, código, celular o correo. |
+| `POST /admin/reservations`, `PATCH /admin/reservations/:id` | Admin | Reservas por teléfono o en la puerta (con `force` aunque esté lleno), mover, cambiar estado (confirmar, sentar, terminar, no llegó, cancelar) y avisar al cliente. |
+| `POST /admin/waitlist`, `PATCH /admin/waitlist/:id` | Admin | Agregar a la lista de espera y cambiar su estado; «Avisado» envía el correo de mesa disponible. |
+| `POST /admin/locations/:id/areas`, `PATCH · DELETE /admin/areas/:id` | Admin | Zonas del salón con capacidad y grupo máximo. Una zona con reservas próximas no se borra. |
+
+**Panel** `/admin/reservas`: selector de sede y fecha, buscador, totales del día, agenda con llamada y WhatsApp a un toque y botones de estado, mover o cancelar (con o sin correo), ocupación por franja y zona, calendario del mes con la carga de cada día, lista de espera con «Hay cupo», y formularios para reservas por teléfono y para la lista de espera. Se actualiza solo cada minuto. Las zonas del salón se editan en cada sede (`/admin/sedes/…`).
+
 ## Panel `/admin`
 
 Solo cuentas con rol ADMIN (la API también lo exige). El panel tiene su propia raíz, en español y con la paleta Casa Leña.
@@ -93,9 +118,10 @@ Solo cuentas con rol ADMIN (la API también lo exige). El panel tiene su propia 
 - **Ingresar, recuperar y restablecer contraseña** (`/admin/ingresar`, `/admin/recuperar`, `/admin/restablecer`).
 - **Resumen del día**: indicadores, próximas reservas, pedidos en curso, ventas de 7 días, eventos y agotados.
 - **Configuración**: tipo de restaurante (cambia el tema del sitio), nombre, logo, eslogan y descripción bilingües, contacto, redes, enlace de reseñas de Google, módulos activos, propina sugerida y datos legales.
-- **Sedes y horarios**: datos de cada sede, horario con varios turnos por día, festivos y cierres; zonas del salón y de domicilio en lectura (se editan en las tareas 4 y 5).
+- **Reservas**: agenda del día, ocupación, calendario y lista de espera (ver «Reservas»).
+- **Sedes y horarios**: datos de cada sede, horario con varios turnos por día, festivos y cierres, y zonas del salón para las reservas; zonas de domicilio en lectura (se editan en la tarea 5).
 - **Usuarios**.
-- Menú, reservas, pedidos, eventos, galería, reseñas y mensajes aparecen en el menú marcados con la tarea que los trae.
+- Menú, pedidos, eventos, galería, reseñas y mensajes aparecen en el menú marcados con la tarea que los trae.
 
 El sitio lee la configuración de la API (`src/lib/site-server.ts`) y la guarda un minuto (ISR): los cambios del panel aparecen en máximo un minuto. Si la API no responde, usa los datos de demostración para no caerse.
 
