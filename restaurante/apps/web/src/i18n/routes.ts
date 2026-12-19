@@ -31,6 +31,8 @@ export const SEGMENTS_EN: Record<string, string> = {
   terminos: "terms",
   "habeas-data": "data-protection",
   "guia-de-estilo": "style-guide",
+  inscripcion: "registration",
+  resultado: "result",
 };
 
 const SEGMENTS_ES: Record<string, string> = Object.fromEntries(Object.entries(SEGMENTS_EN).map(([es, en]) => [en, es]));
