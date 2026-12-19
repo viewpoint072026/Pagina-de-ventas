@@ -1,0 +1,17 @@
+# Servicios locales de desarrollo del restaurante: PostgreSQL (con base de pruebas) y bandeja de correo.
+# Usa puertos distintos a los de la tienda para que ambos proyectos puedan correr a la vez.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: restaurante
+      POSTGRES_PASSWORD: restaurante
+      POSTGRES_DB: restaurante
+    ports: ["5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data, ./infra/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro]
+  # Todo lo que envía la API con MAIL_DRIVER=smtp y SMTP_URL=smtp://localhost:1026 se ve en http://localhost:8026
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports: ["1026:1025", "8026:8025"]
+volumes:
+  pgdata:

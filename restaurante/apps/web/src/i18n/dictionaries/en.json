@@ -1,0 +1,139 @@
+{
+  "meta": {
+    "tagline": "Wood-fire kitchen, coffee and bar",
+    "description": "All-day restaurant in Bogotá: specialty coffee in the morning, a quick lunch menu at midday and wood-fire cooking with a tasting menu at night. Book or order online."
+  },
+  "a11y": {
+    "skipToContent": "Skip to content",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "mainNav": "Main",
+    "home": "home",
+    "quickActions": "Quick actions",
+    "externalLink": "opens in a new tab"
+  },
+  "nav": {
+    "menu": "Menu",
+    "reservations": "Reservations",
+    "order": "Order",
+    "events": "Events",
+    "about": "About",
+    "gallery": "Gallery",
+    "reviews": "Reviews",
+    "locations": "Locations",
+    "contact": "Contact",
+    "giftCards": "Gift cards",
+    "faq": "FAQ",
+    "privateEvents": "Private events",
+    "account": "My account",
+    "signIn": "Sign in",
+    "privacy": "Privacy policy",
+    "terms": "Terms and conditions",
+    "habeasData": "Data protection (Habeas Data)",
+    "styleGuide": "Style guide"
+  },
+  "actions": {
+    "reserve": "Book",
+    "order": "Order",
+    "reserveTable": "Book a table",
+    "orderOnline": "Order online",
+    "call": "Call",
+    "directions": "Directions",
+    "viewMenu": "See the menu",
+    "backHome": "Back to home"
+  },
+  "status": {
+    "openNow": "Open now",
+    "closedNow": "Closed now",
+    "closesAt": "Closes at {time}",
+    "opensAt": "Opens {day} at {time}",
+    "today": "today",
+    "tomorrow": "tomorrow"
+  },
+  "days": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  "language": {
+    "label": "Language",
+    "switchTo": "Ver en español",
+    "current": "English"
+  },
+  "whatsapp": {
+    "label": "Message us on WhatsApp",
+    "message": "Hi, Casa Leña. I have a question."
+  },
+  "footer": {
+    "visit": "Visit us",
+    "hours": "Hours",
+    "contact": "Contact",
+    "explore": "Explore",
+    "help": "Help",
+    "legal": "Legal",
+    "follow": "Follow us",
+    "directOrder": "Order directly here or on WhatsApp: it costs you less than delivery apps and every peso goes to the kitchen.",
+    "payments": "Secure payments",
+    "rights": "All rights reserved.",
+    "demo": "Demo site: restaurant, address, dishes and prices are fictitious.",
+    "sic": "Superintendence of Industry and Commerce (Colombia)"
+  },
+  "home": {
+    "eyebrow": "Chapinero · Bogotá",
+    "title": "Wood-fire kitchen, coffee and bar",
+    "lead": "We open with the first coffee of the morning and close with the last embers. One place for breakfast, a quick lunch or a celebration with a tasting menu.",
+    "momentsTitle": "A restaurant for every time of day",
+    "moments": [
+      { "time": "7:00 am – 11:30 am", "name": "Coffee", "text": "Single-origin Colombian coffee, freshly baked sourdough and unhurried breakfasts." },
+      { "time": "12:00 pm – 3:00 pm", "name": "Lunch", "text": "Daily set menu, bowls and wood-fired burgers. Eat in or pick up in 15 minutes." },
+      { "time": "6:00 pm – 11:00 pm", "name": "Dinner", "text": "A seven-course tasting menu, wine pairing and signature cocktails around the fire." }
+    ],
+    "directTitle": "Order direct and save",
+    "directText": "Delivery apps charge restaurants 15% to 35% per order. Ordering on our website or WhatsApp costs you less and supports a local kitchen.",
+    "comingSoon": "We are cooking up the rest of the site: menu, reservations, ordering and events are coming soon."
+  },
+  "comingSoon": {
+    "eyebrow": "Coming soon",
+    "title": "This section is being prepared",
+    "text": "In the meantime, message us on WhatsApp or give us a call to book or order."
+  },
+  "notFound": {
+    "eyebrow": "Error 404",
+    "title": "This dish is not on the menu",
+    "text": "The page you are looking for does not exist or has moved."
+  },
+  "tags": {
+    "vegetarian": "Vegetarian",
+    "vegan": "Vegan",
+    "glutenFree": "Gluten-free",
+    "spicy": "Spicy",
+    "new": "New",
+    "popular": "Most ordered",
+    "soldOut": "Sold out today"
+  },
+  "themes": {
+    "casual": { "name": "Casual", "text": "Warm and welcoming: cream, terracotta and wood. Casa Leña's default theme." },
+    "gourmet": { "name": "Gourmet", "text": "Dark and gold with editorial type. For fine dining and tasting menus." },
+    "rapida": { "name": "Quick service", "text": "High contrast and bold colors. The menu and the order button come first." },
+    "cafe": { "name": "Café", "text": "Light and soft, coffee tones and rounded shapes. For cafés and bakeries." }
+  },
+  "styleGuide": {
+    "title": "Style guide",
+    "lead": "Colors, typography and components of the template. Switch themes to see how the site adapts to each kind of restaurant.",
+    "theme": "Theme",
+    "themeNote": "The preview only changes this page. The site theme is set with NEXT_PUBLIC_RESTAURANT_THEME (and from the admin panel starting in task 2).",
+    "colors": "Colors",
+    "typography": "Typography",
+    "buttons": "Buttons",
+    "tags": "Menu tags",
+    "cards": "Cards",
+    "forms": "Forms",
+    "sampleDish": "Wood-fired beef tenderloin",
+    "sampleDishText": "Dry-aged beef tenderloin, ember-roasted creole potatoes and culantro chimichurri.",
+    "samplePrice": "COP 58,000",
+    "name": "Name",
+    "namePlaceholder": "Name for the booking",
+    "guests": "Guests",
+    "notes": "Notes",
+    "notesPlaceholder": "Allergies, special occasion…",
+    "fieldError": "Please enter your name",
+    "display": "Headings",
+    "body": "Body"
+  }
+}

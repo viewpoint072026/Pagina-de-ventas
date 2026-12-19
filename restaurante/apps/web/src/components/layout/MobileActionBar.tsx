@@ -1,0 +1,37 @@
+"use client";
+
+import Link from "next/link";
+import { useI18n } from "@/i18n/I18nProvider";
+import { cx } from "@/lib/format";
+import { SITE, telHref } from "@/lib/site";
+import { PhoneIcon } from "../icons";
+import { useMainActions } from "./ActionButtons";
+
+/** Barra fija en móviles con las acciones que más convierten: Reservar, Ordenar y Llamar. */
+export function MobileActionBar() {
+  const { t } = useI18n();
+  const actions = useMainActions();
+
+  return (
+    <>
+      {/* Reserva el espacio de la barra para que no tape el final de la página. */}
+      <div className="h-[calc(4.5rem+env(safe-area-inset-bottom))] lg:hidden" aria-hidden="true" />
+      <nav
+        aria-label={t.a11y.quickActions}
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/95 px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden"
+      >
+        <div className="mx-auto flex max-w-lg items-center gap-2">
+          {actions.map((a, i) => (
+            <Link key={a.key} href={a.href} className={cx("btn-sm flex-1", i === 0 ? "btn-primary" : "btn-outline")}>
+              <a.Icon className="h-4 w-4" />
+              {a.label}
+            </Link>
+          ))}
+          <a href={telHref(SITE.phone)} className="btn-ghost btn-sm w-12 shrink-0 px-0" aria-label={`${t.actions.call} ${SITE.phone}`}>
+            <PhoneIcon className="h-5 w-5" />
+          </a>
+        </div>
+      </nav>
+    </>
+  );
+}

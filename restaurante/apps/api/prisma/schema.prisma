@@ -1,0 +1,13 @@
+// Casa Leña · modelo de datos (PostgreSQL 16).
+// Precios en pesos colombianos (COP) como enteros.
+// Las tablas (sedes, horarios, menú, reservas, pedidos, eventos, reseñas, usuarios…) llegan en la tarea 2.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}

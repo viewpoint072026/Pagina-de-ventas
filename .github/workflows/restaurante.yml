@@ -1,0 +1,67 @@
+# CI de la página del restaurante (carpeta restaurante/). Corre solo cuando cambia esa carpeta o este archivo.
+name: CI restaurante
+on:
+  push:
+    branches: [main]
+    paths: ["restaurante/**", ".github/workflows/restaurante.yml"]
+  pull_request:
+    paths: ["restaurante/**", ".github/workflows/restaurante.yml"]
+
+defaults:
+  run:
+    working-directory: restaurante
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: restaurante, POSTGRES_PASSWORD: restaurante, POSTGRES_DB: restaurante_test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U restaurante" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://restaurante:restaurante@localhost:5432/restaurante_test?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: restaurante/package-lock.json }
+      - run: npm ci
+      - run: npm run build -w @restaurante/api
+      - run: npm test -w @restaurante/api
+      - run: npm run test:e2e -w @restaurante/api
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: restaurante/package-lock.json }
+      - run: npm ci
+      - run: npm test -w @restaurante/web
+      - run: npm run lint -w @restaurante/web
+      - run: npm run build -w @restaurante/web
+
+  # Construye las imágenes de producción (sin publicarlas) para detectar roturas de los Dockerfile.
+  docker:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { name: api, file: restaurante/apps/api/Dockerfile, target: runtime }
+          - { name: api-tools, file: restaurante/apps/api/Dockerfile, target: tools }
+          - { name: web, file: restaurante/apps/web/Dockerfile, target: runtime }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: restaurante
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          push: false
+          tags: restaurante-${{ matrix.name }}:ci
+          cache-from: type=gha,scope=restaurante-${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=restaurante-${{ matrix.name }}
