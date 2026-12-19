@@ -1,0 +1,139 @@
+{
+  "meta": {
+    "tagline": "Cocina de fuego, café y barra",
+    "description": "Restaurante en Bogotá abierto todo el día: café de especialidad por la mañana, almuerzo ejecutivo al mediodía y cocina de fuego con menú de degustación en la noche. Reserva u ordena en línea."
+  },
+  "a11y": {
+    "skipToContent": "Saltar al contenido",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "mainNav": "Principal",
+    "home": "inicio",
+    "quickActions": "Acciones rápidas",
+    "externalLink": "se abre en una pestaña nueva"
+  },
+  "nav": {
+    "menu": "Menú",
+    "reservations": "Reservas",
+    "order": "Pedidos",
+    "events": "Eventos",
+    "about": "Nosotros",
+    "gallery": "Galería",
+    "reviews": "Reseñas",
+    "locations": "Sedes",
+    "contact": "Contacto",
+    "giftCards": "Tarjetas de regalo",
+    "faq": "Preguntas frecuentes",
+    "privateEvents": "Eventos privados",
+    "account": "Mi cuenta",
+    "signIn": "Ingresar",
+    "privacy": "Política de privacidad",
+    "terms": "Términos y condiciones",
+    "habeasData": "Tratamiento de datos (Habeas Data)",
+    "styleGuide": "Guía de estilo"
+  },
+  "actions": {
+    "reserve": "Reservar",
+    "order": "Ordenar",
+    "reserveTable": "Reservar mesa",
+    "orderOnline": "Ordenar en línea",
+    "call": "Llamar",
+    "directions": "Cómo llegar",
+    "viewMenu": "Ver el menú",
+    "backHome": "Volver al inicio"
+  },
+  "status": {
+    "openNow": "Abierto ahora",
+    "closedNow": "Cerrado ahora",
+    "closesAt": "Cierra a las {time}",
+    "opensAt": "Abre {day} a las {time}",
+    "today": "hoy",
+    "tomorrow": "mañana"
+  },
+  "days": ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"],
+  "language": {
+    "label": "Idioma",
+    "switchTo": "Ver en inglés",
+    "current": "Español"
+  },
+  "whatsapp": {
+    "label": "Escríbenos por WhatsApp",
+    "message": "Hola, Casa Leña. Quiero hacer una consulta."
+  },
+  "footer": {
+    "visit": "Visítanos",
+    "hours": "Horario",
+    "contact": "Contacto",
+    "explore": "Explora",
+    "help": "Ayuda",
+    "legal": "Legal",
+    "follow": "Síguenos",
+    "directOrder": "Pide directo aquí o por WhatsApp: te sale mejor que en las apps de domicilios y el 100 % llega a la cocina.",
+    "payments": "Pagos seguros",
+    "rights": "Todos los derechos reservados.",
+    "demo": "Sitio de demostración: restaurante, dirección, platos y precios ficticios.",
+    "sic": "Superintendencia de Industria y Comercio"
+  },
+  "home": {
+    "eyebrow": "Chapinero · Bogotá",
+    "title": "Cocina de fuego, café y barra",
+    "lead": "Abrimos con el primer café de la mañana y cerramos con la última brasa. Un mismo lugar para desayunar, almorzar rápido o celebrar con un menú de degustación.",
+    "momentsTitle": "Un restaurante para cada momento del día",
+    "moments": [
+      { "time": "7:00 – 11:30", "name": "Café", "text": "Café colombiano de origen, pan de masa madre recién horneado y desayunos sin afán." },
+      { "time": "12:00 – 15:00", "name": "Almuerzo", "text": "Menú del día, bowls y hamburguesas a la leña. Para comer aquí o recoger en 15 minutos." },
+      { "time": "18:00 – 23:00", "name": "Cena", "text": "Menú de degustación de siete tiempos, maridaje y coctelería de autor alrededor del fuego." }
+    ],
+    "directTitle": "Pide directo y ahorra",
+    "directText": "Las apps de domicilios cobran entre 15 % y 35 % por pedido. Pidiendo en nuestra web o por WhatsApp pagas menos y apoyas la cocina local.",
+    "comingSoon": "Estamos preparando el resto del sitio: menú, reservas, pedidos y eventos llegan muy pronto."
+  },
+  "comingSoon": {
+    "eyebrow": "Próximamente",
+    "title": "Esta sección está en preparación",
+    "text": "Mientras tanto, puedes escribirnos por WhatsApp o llamarnos para reservar u ordenar."
+  },
+  "notFound": {
+    "eyebrow": "Error 404",
+    "title": "Este plato no está en la carta",
+    "text": "La página que buscas no existe o cambió de lugar."
+  },
+  "tags": {
+    "vegetarian": "Vegetariano",
+    "vegan": "Vegano",
+    "glutenFree": "Sin gluten",
+    "spicy": "Picante",
+    "new": "Nuevo",
+    "popular": "Más pedido",
+    "soldOut": "Agotado hoy"
+  },
+  "themes": {
+    "casual": { "name": "Casual", "text": "Cálido y cercano: crema, terracota y madera. El tema por defecto de Casa Leña." },
+    "gourmet": { "name": "Gourmet", "text": "Oscuro y dorado, tipografía editorial. Para alta cocina y menús de degustación." },
+    "rapida": { "name": "Rápida", "text": "Alto contraste y colores fuertes. El menú y el botón de ordenar van primero." },
+    "cafe": { "name": "Café", "text": "Claro y suave, tonos de café y formas redondeadas. Para cafeterías y panaderías." }
+  },
+  "styleGuide": {
+    "title": "Guía de estilo",
+    "lead": "Colores, tipografía y componentes de la plantilla. Cambia de tema para ver cómo se adapta el sitio a cada tipo de restaurante.",
+    "theme": "Tema",
+    "themeNote": "La vista previa solo cambia esta página. El tema del sitio se configura con NEXT_PUBLIC_RESTAURANT_THEME (y desde el panel a partir de la tarea 2).",
+    "colors": "Colores",
+    "typography": "Tipografía",
+    "buttons": "Botones",
+    "tags": "Etiquetas del menú",
+    "cards": "Tarjetas",
+    "forms": "Formularios",
+    "sampleDish": "Lomo a la leña",
+    "sampleDishText": "Lomo de res madurado, papas criollas al rescoldo y chimichurri de cilantro cimarrón.",
+    "samplePrice": "$ 58.000",
+    "name": "Nombre",
+    "namePlaceholder": "¿A nombre de quién?",
+    "guests": "Personas",
+    "notes": "Notas",
+    "notesPlaceholder": "Alergias, ocasión especial…",
+    "fieldError": "Escribe tu nombre",
+    "display": "Títulos",
+    "body": "Texto"
+  }
+}

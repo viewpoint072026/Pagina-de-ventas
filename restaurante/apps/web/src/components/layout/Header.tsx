@@ -1,0 +1,120 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
+import { parsePublicPath } from "@/i18n/routes";
+import { cx } from "@/lib/format";
+import { NAV_MAIN, SITE, telHref } from "@/lib/site";
+import { ChevronRight, CloseIcon, MenuIcon, PhoneIcon, PinIcon } from "../icons";
+import { ActionButtons } from "./ActionButtons";
+import { LanguageSwitcher } from "./LanguageSwitcher";
+import { Logo } from "./Logo";
+import { OpenStatus } from "./OpenStatus";
+
+export function Header() {
+  const { t, href } = useI18n();
+  const pathname = usePathname() ?? "/";
+  const current = parsePublicPath(pathname).internalPath;
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 16);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const isActive = (path: string) => current === path || current.startsWith(`${path}/`);
+
+  return (
+    <>
+      {/* Franja superior: lo esencial arriba (estado, dirección, teléfono e idioma). */}
+      <div className="hidden bg-inverse text-on-inverse md:block">
+        <div className="container-x flex h-10 items-center gap-6 text-xs">
+          <OpenStatus />
+          <span className="inline-flex items-center gap-1.5 text-on-inverse/80">
+            <PinIcon className="h-3.5 w-3.5" />
+            {SITE.address.street}, {SITE.address.area} · {SITE.address.city}
+          </span>
+          <a href={telHref(SITE.phone)} className="ml-auto inline-flex items-center gap-1.5 text-on-inverse/80 hover:text-on-inverse">
+            <PhoneIcon className="h-3.5 w-3.5" />
+            {SITE.phone}
+          </a>
+          <LanguageSwitcher onInverse className="h-7" />
+        </div>
+      </div>
+
+      <header className={cx("sticky top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-300", scrolled ? "border-line bg-bg/90 shadow-sm backdrop-blur-xl" : "border-transparent bg-bg")}>
+        <div className="container-x flex h-16 items-center gap-4 lg:h-20">
+          <Logo href={href("/")} homeLabel={t.a11y.home} className="shrink-0" />
+          <nav aria-label={t.a11y.mainNav} className="mx-auto hidden items-center gap-6 lg:flex xl:gap-8">
+            {NAV_MAIN.map((n) => (
+              <Link
+                key={n.key}
+                href={href(n.path)}
+                aria-current={isActive(n.path) ? "page" : undefined}
+                className={cx("text-[15px] font-medium transition-colors hover:text-fg", isActive(n.path) ? "text-fg" : "text-fg/75")}
+              >
+                <span className={cx("link-underline", isActive(n.path) && "after:origin-left after:scale-x-100")}>{t.nav[n.key]}</span>
+              </Link>
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-2 lg:ml-0">
+            <LanguageSwitcher className="md:hidden" />
+            <ActionButtons className="hidden sm:flex" />
+            <button type="button" onClick={() => setOpen(true)} className="-mr-2 p-2 lg:hidden" aria-label={t.a11y.openMenu} aria-expanded={open} aria-controls="menu-movil">
+              <MenuIcon className="h-6 w-6" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Menú móvil */}
+      {open && (
+        <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label={t.a11y.mainNav} id="menu-movil">
+          <div className="absolute inset-0 bg-carbon/50 animate-fade-in" onClick={() => setOpen(false)} />
+          <div className="absolute inset-y-0 left-0 flex w-[88%] max-w-sm flex-col bg-bg shadow-2xl animate-slide-in-left">
+            <div className="flex h-16 items-center justify-between border-b border-line px-5">
+              <Logo href={href("/")} homeLabel={t.a11y.home} />
+              <button type="button" onClick={() => setOpen(false)} aria-label={t.a11y.closeMenu} className="-mr-2 p-2" autoFocus>
+                <CloseIcon className="h-6 w-6" />
+              </button>
+            </div>
+            <nav className="flex-1 overflow-y-auto px-5 py-2">
+              {NAV_MAIN.map((n) => (
+                <Link
+                  key={n.key}
+                  href={href(n.path)}
+                  aria-current={isActive(n.path) ? "page" : undefined}
+                  className={cx("h-display flex items-center justify-between border-b border-line py-4 text-2xl", isActive(n.path) && "text-primary")}
+                >
+                  {t.nav[n.key]}
+                  <ChevronRight className="h-5 w-5 text-muted" />
+                </Link>
+              ))}
+            </nav>
+            <div className="space-y-4 border-t border-line p-5 text-sm">
+              <OpenStatus />
+              <a href={telHref(SITE.phone)} className="flex items-center gap-2 text-muted">
+                <PhoneIcon className="h-4 w-4" />
+                {SITE.phone}
+              </a>
+              <ActionButtons size="md" full />
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

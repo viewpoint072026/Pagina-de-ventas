@@ -1,0 +1,267 @@
+@import "tailwindcss";
+
+/* =========================================================
+   Casa Leña · sistema de diseño
+   Los colores de las utilidades son semánticos (bg, fg, primary…) para que cada tema
+   los cambie sin tocar los componentes. El tema activo va en <html data-theme="…">.
+   Contraste comprobado (WCAG AA): texto sobre fondo ≥ 4.5:1 en los cuatro temas.
+   ========================================================= */
+@theme {
+  /* Paleta de marca Casa Leña (sección 4.3 del plan) */
+  --color-carbon: #1c1a17;
+  --color-crema: #f6f1e7;
+  --color-terracota: #c4622d;
+  --color-oliva: #6b7046;
+  --color-oro: #b8955a;
+
+  /* Tema casual (por defecto) */
+  --color-bg: #f6f1e7;
+  --color-surface: #fffdf8;
+  --color-surface-2: #ede5d6;
+  --color-fg: #1c1a17;
+  --color-muted: #6b6459;
+  --color-line: #ddd3c2;
+  --color-primary: #b3561f;
+  --color-primary-hover: #9a4818;
+  --color-on-primary: #ffffff;
+  --color-accent: #5c6139;
+  --color-on-accent: #f6f1e7;
+  --color-highlight: #c4622d;
+  --color-inverse: #1c1a17;
+  --color-on-inverse: #f6f1e7;
+  --color-inverse-muted: #b5ab9a;
+  --color-ok: #2f6b3a;
+  --color-danger: #b42318;
+  --color-whatsapp: #25d366;
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --radius-card: 1rem;
+  --radius-btn: 999px;
+  --radius-field: 0.75rem;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-up: fade-up 0.7s var(--ease-soft) both;
+  --animate-fade-in: fade-in 0.4s ease both;
+  --animate-slide-in-left: slide-in-left 0.4s var(--ease-soft) both;
+  --animate-slide-up: slide-up 0.4s var(--ease-soft) both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-in-left {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes slide-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+}
+
+/* Variables de forma que no generan utilidades: las usan h-display y btn. */
+:root {
+  --display-weight: 500;
+  --display-tracking: -0.015em;
+  --display-transform: none;
+  --display-style: normal;
+  --btn-weight: 600;
+  --btn-tracking: 0.01em;
+  --btn-transform: none;
+  --eyebrow-tracking: 0.22em;
+}
+
+/* Casual (Casa Leña): repite los valores por defecto para poder previsualizarlo dentro de otro tema. */
+[data-theme="casual"] {
+  --color-bg: #f6f1e7;
+  --color-surface: #fffdf8;
+  --color-surface-2: #ede5d6;
+  --color-fg: #1c1a17;
+  --color-muted: #6b6459;
+  --color-line: #ddd3c2;
+  --color-primary: #b3561f;
+  --color-primary-hover: #9a4818;
+  --color-on-primary: #ffffff;
+  --color-accent: #5c6139;
+  --color-on-accent: #f6f1e7;
+  --color-highlight: #c4622d;
+  --color-inverse: #1c1a17;
+  --color-on-inverse: #f6f1e7;
+  --color-inverse-muted: #b5ab9a;
+  --color-ok: #2f6b3a;
+  --color-danger: #b42318;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --radius-card: 1rem;
+  --radius-btn: 999px;
+  --radius-field: 0.75rem;
+  --display-weight: 500;
+  --display-tracking: -0.015em;
+  --display-transform: none;
+  --display-style: normal;
+  --btn-weight: 600;
+  --btn-tracking: 0.01em;
+  --btn-transform: none;
+  --eyebrow-tracking: 0.22em;
+}
+
+/* Gourmet: noche, oro viejo y serif editorial. */
+[data-theme="gourmet"] {
+  --color-bg: #100e0c;
+  --color-surface: #181512;
+  --color-surface-2: #201c18;
+  --color-fg: #f3ede2;
+  --color-muted: #a39b8e;
+  --color-line: #332e28;
+  --color-primary: #b8955a;
+  --color-primary-hover: #cba872;
+  --color-on-primary: #100e0c;
+  --color-accent: #f3ede2;
+  --color-on-accent: #100e0c;
+  --color-highlight: #c9a86a;
+  --color-inverse: #080706;
+  --color-on-inverse: #f3ede2;
+  --color-inverse-muted: #a39b8e;
+  --color-ok: #7fb58a;
+  --color-danger: #f08a7e;
+  --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
+  --radius-card: 0;
+  --radius-btn: 0;
+  --radius-field: 0;
+  --display-weight: 500;
+  --display-tracking: 0.005em;
+  --display-transform: none;
+  --display-style: normal;
+  --btn-weight: 600;
+  --btn-tracking: 0.2em;
+  --btn-transform: uppercase;
+  --eyebrow-tracking: 0.32em;
+  color-scheme: dark;
+}
+
+/* Rápida: blanco, rojo y amarillo; grotesca pesada en mayúsculas. */
+[data-theme="rapida"] {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-2: #fff3dc;
+  --color-fg: #111111;
+  --color-muted: #5a5a5a;
+  --color-line: #e8e2d6;
+  --color-primary: #d7261e;
+  --color-primary-hover: #b81e17;
+  --color-on-primary: #ffffff;
+  --color-accent: #ffc425;
+  --color-on-accent: #111111;
+  --color-highlight: #d7261e;
+  --color-inverse: #111111;
+  --color-on-inverse: #ffffff;
+  --color-inverse-muted: #a3a3a3;
+  --color-ok: #1f7a3a;
+  --color-danger: #b42318;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 0.75rem;
+  --radius-btn: 0.6rem;
+  --radius-field: 0.6rem;
+  --display-weight: 800;
+  --display-tracking: -0.01em;
+  --display-transform: uppercase;
+  --display-style: normal;
+  --btn-weight: 800;
+  --btn-tracking: 0.04em;
+  --btn-transform: uppercase;
+  --eyebrow-tracking: 0.16em;
+}
+
+/* Café: crema clara, tonos de café y formas redondeadas. */
+[data-theme="cafe"] {
+  --color-bg: #fbf7f0;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1e7d8;
+  --color-fg: #3b2a20;
+  --color-muted: #7a6656;
+  --color-line: #e6d9c6;
+  --color-primary: #6f4e37;
+  --color-primary-hover: #5a3f2c;
+  --color-on-primary: #ffffff;
+  --color-accent: #6b7046;
+  --color-on-accent: #fbf7f0;
+  --color-highlight: #b3561f;
+  --color-inverse: #3b2a20;
+  --color-on-inverse: #fbf7f0;
+  --color-inverse-muted: #cdb9a5;
+  --color-ok: #2f6b3a;
+  --color-danger: #b42318;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --radius-card: 1.5rem;
+  --radius-btn: 999px;
+  --radius-field: 1rem;
+  --display-weight: 600;
+  --display-tracking: -0.02em;
+  --display-transform: none;
+  --display-style: normal;
+  --btn-weight: 700;
+  --btn-tracking: 0.01em;
+  --btn-transform: none;
+  --eyebrow-tracking: 0.18em;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-bg text-fg font-sans antialiased; }
+  ::selection { background: var(--color-primary); color: var(--color-on-primary); }
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+  input, select, textarea, button { font: inherit; }
+}
+
+@utility container-x { @apply mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-10; }
+@utility section-y { @apply py-16 lg:py-24; }
+@utility eyebrow {
+  @apply text-[11px] font-semibold uppercase text-muted;
+  letter-spacing: var(--eyebrow-tracking);
+}
+@utility h-display {
+  @apply font-display;
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  text-transform: var(--display-transform);
+  font-style: var(--display-style);
+  line-height: 1.05;
+}
+
+@utility btn {
+  @apply inline-flex h-12 items-center justify-center gap-2 rounded-btn px-6 text-sm whitespace-nowrap transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+  font-weight: var(--btn-weight);
+  letter-spacing: var(--btn-tracking);
+  text-transform: var(--btn-transform);
+}
+@utility btn-primary { @apply btn bg-primary text-on-primary hover:bg-primary-hover; }
+@utility btn-accent { @apply btn bg-accent text-on-accent hover:opacity-90; }
+@utility btn-outline { @apply btn border border-fg/80 text-fg hover:bg-fg hover:text-bg; }
+@utility btn-ghost { @apply btn text-fg hover:bg-surface-2; }
+/* Sobre fotos o franjas oscuras */
+@utility btn-on-image { @apply btn border border-white/60 text-white backdrop-blur-sm hover:bg-white hover:text-carbon; }
+@utility btn-sm { @apply h-10 px-4 text-[13px]; }
+@utility btn-lg { @apply h-14 px-8 text-base; }
+
+@utility field {
+  @apply block h-12 w-full rounded-field border border-line bg-surface px-4 text-[15px] text-fg placeholder:text-muted/80 transition-colors focus:border-primary focus:outline-none aria-invalid:border-danger;
+}
+@utility field-area { @apply field h-auto min-h-28 py-3; }
+@utility label { @apply mb-1.5 block text-[13px] font-semibold text-fg; }
+@utility error-text { @apply mt-1.5 text-[13px] text-danger; }
+
+@utility card { @apply rounded-card border border-line bg-surface; }
+@utility tag { @apply inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold whitespace-nowrap; }
+@utility link-underline {
+  @apply relative after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-500 hover:after:origin-left hover:after:scale-x-100;
+}
+@utility skeleton { @apply animate-pulse rounded-card bg-surface-2; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

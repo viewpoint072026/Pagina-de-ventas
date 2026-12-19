@@ -1,0 +1,16 @@
+{
+  "name": "restaurante-casa-lena",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w @restaurante/web",
+    "dev:api": "npm run dev -w @restaurante/api",
+    "build": "npm run build -w @restaurante/api && npm run build -w @restaurante/web",
+    "lint": "npm run lint -w @restaurante/web",
+    "test": "npm test -w @restaurante/web && npm test -w @restaurante/api && npm run test:e2e -w @restaurante/api",
+    "db:migrate": "npm run prisma:migrate -w @restaurante/api",
+    "postinstall": "prisma generate --schema apps/api/prisma/schema.prisma"
+  }
+}
