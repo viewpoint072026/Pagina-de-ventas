@@ -126,7 +126,7 @@ export function ReservationWizard({ initialLocation }: { initialLocation?: strin
         )}
       </div>
 
-      <aside className="lg:sticky lg:top-28 lg:self-start">
+      <aside className={cx("lg:sticky lg:top-28 lg:self-start", (done || waitDone) && "hidden lg:block", step === 0 && !done && "hidden lg:block")}>
         <Summary sel={sel} locName={loc.name} address={`${loc.address}, ${loc.city}`} areaName={areaName} onEdit={!done && !waitDone && step > 0 ? (s) => { setWaitlist(null); go(s); } : undefined} />
       </aside>
     </div>

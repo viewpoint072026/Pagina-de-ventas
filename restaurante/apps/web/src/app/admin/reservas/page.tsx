@@ -271,7 +271,7 @@ function ReservationRow({ r, day, onChange }: { r: Row; day: Day; onChange: (msg
           <a className="btn-ghost btn-sm px-2" href={`tel:${r.phone}`} aria-label={`Llamar a ${r.name}`}><PhoneIcon className="h-4 w-4" /></a>
           <a className="btn-ghost btn-sm px-2" href={waLink(r.phone, `Hola, ${r.name.split(" ")[0]}. Te escribimos de ${day.location.name} por tu reserva ${r.code}.`)} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp a ${r.name}`}><WhatsAppIcon className="h-4 w-4" /></a>
           {(NEXT[r.status] ?? []).filter((a) => !(a.to === "NO_SHOW" && !past)).map((a) => (
-            <button key={a.to} disabled={busy} className={cx("btn-sm", a.to === "SEATED" ? "btn-primary" : "btn-outline")} onClick={() => patch({ status: a.to }, `${r.name}: ${STATUS[a.to].label.toLowerCase()}`)}>{a.label}</button>
+            <button key={a.to} disabled={busy} className={cx("btn-sm", a.to === "SEATED" && ["PENDING", "CONFIRMED"].includes(r.status) ? "btn-primary" : "btn-outline")} onClick={() => patch({ status: a.to }, `${r.name}: ${STATUS[a.to].label.toLowerCase()}`)}>{a.label}</button>
           ))}
           {["PENDING", "CONFIRMED"].includes(r.status) && (
             <>
@@ -323,10 +323,21 @@ function MoveForm({ r, day, busy, onSubmit }: { r: Row; day: Day; busy: boolean;
 }
 
 function Occupancy({ day }: { day: Day }) {
+  const [all, setAll] = useState(false);
   const areas = day.areas.filter((a) => a.active);
   if (day.hours.closed || day.occupancy.length === 0 || areas.length === 0) return null;
+  const busy = day.occupancy.filter((o) => o.areas.some((a) => a.seated > 0));
+  const rows = all || busy.length === 0 ? day.occupancy : busy;
   return (
-    <Panel title="Ocupación por franja" description="Personas sentadas en cada zona frente a su capacidad. Una reserva ocupa su zona durante toda su duración.">
+    <Panel
+      title="Ocupación por franja"
+      description="Personas sentadas en cada zona frente a su capacidad. Una reserva ocupa su zona durante toda su duración."
+      actions={
+        <label className="flex shrink-0 items-center gap-2 text-[13px] text-muted">
+          <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} className="accent-[var(--color-primary)]" /> Todas las franjas
+        </label>
+      }
+    >
       <div className="overflow-x-auto">
         <table className="w-full min-w-[420px] text-[13px]">
           <thead>
@@ -336,7 +347,7 @@ function Occupancy({ day }: { day: Day }) {
             </tr>
           </thead>
           <tbody>
-            {day.occupancy.map((o) => (
+            {rows.map((o) => (
               <tr key={o.time} className="border-t border-line">
                 <td className="py-1.5 pr-3 tabular-nums">{o.time}</td>
                 {areas.map((a) => {
