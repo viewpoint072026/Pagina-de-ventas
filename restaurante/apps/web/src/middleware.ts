@@ -34,6 +34,7 @@ function redirect(req: NextRequest, to: string, status = 308) {
 }
 
 export const config = {
-  // Todo menos archivos internos de Next, la API de Next y archivos con extensión (robots.txt, imágenes…).
-  matcher: ["/((?!_next/|api/|.*\\.[\\w]+$).*)"],
+  // Todo menos archivos internos de Next, la API de Next, el panel (/admin, solo en español y sin
+  // prefijo de idioma) y archivos con extensión (robots.txt, imágenes…).
+  matcher: ["/((?!_next/|api/|admin(?:/|$)|.*\\.[\\w]+$).*)"],
 };

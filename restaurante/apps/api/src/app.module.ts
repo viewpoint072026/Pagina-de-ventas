@@ -4,6 +4,10 @@ import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { CONFIG, loadConfig } from "./config";
 import { PrismaModule } from "./prisma/prisma.module";
 import { HealthController } from "./health/health.controller";
+import { AuthModule } from "./auth/auth.module";
+import { MailModule } from "./mail/mail.service";
+import { RestaurantModule } from "./restaurant/restaurant.module";
+import { AdminModule } from "./admin/admin.module";
 
 @Global()
 @Module({ providers: [{ provide: CONFIG, useFactory: loadConfig }], exports: [CONFIG] })
@@ -17,6 +21,10 @@ class ConfigModule {}
       skipIf: () => process.env.NODE_ENV === "test",
     }),
     PrismaModule,
+    MailModule,
+    AuthModule,
+    RestaurantModule,
+    AdminModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

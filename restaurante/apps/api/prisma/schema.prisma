@@ -1,6 +1,12 @@
 // Casa Leña · modelo de datos (PostgreSQL 16).
-// Precios en pesos colombianos (COP) como enteros.
-// Las tablas (sedes, horarios, menú, reservas, pedidos, eventos, reseñas, usuarios…) llegan en la tarea 2.
+//
+// Convenciones:
+// - Precios en pesos colombianos (COP) como enteros.
+// - Textos traducibles: el campo base va en español (`name`) y la traducción en `<campo>En` (`nameEn`).
+//   Si falta la traducción, el sitio en inglés muestra el texto en español.
+// - Horas como texto "HH:MM" en hora de Bogotá (UTC−5, sin horario de verano). Si `close` < `open`,
+//   el turno termina después de medianoche.
+// - `isDemo`: contenido de demostración que se borra con `npm run seed -- --remove-demo`.
 
 generator client {
   provider      = "prisma-client-js"
@@ -10,4 +16,826 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------------------------------ usuarios (iguales a la tienda)
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+model User {
+  id               String     @id @default(uuid()) @db.Uuid
+  email            String     @unique
+  passwordHash     String
+  firstName        String
+  lastName         String
+  phone            String?
+  role             Role       @default(CUSTOMER)
+  status           UserStatus @default(ACTIVE)
+  /// Idioma preferido para los correos (es / en).
+  locale           String     @default("es")
+  marketingOptIn   Boolean    @default(false)
+  failedLoginCount Int        @default(0)
+  lockedUntil      DateTime?
+  lastLoginAt      DateTime?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  sessions      Session[]
+  resetTokens   PasswordResetToken[]
+  addresses     Address[]
+  favorites     FavoriteDish[]
+  reviews       Review[]
+  orders        Order[]
+  reservations  Reservation[]
+  registrations EventRegistration[]
+}
+
+model Session {
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @db.Uuid
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokenHash  String
+  /// Token anterior: se acepta unos segundos tras rotar (dos pestañas que renuevan a la vez).
+  previousTokenHash String?
+  rotatedAt         DateTime?
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  revokedReason     String?
+  ip                String?
+  userAgent         String?
+  createdAt         DateTime  @default(now())
+  lastUsedAt        DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+/// Direcciones de domicilio guardadas por el cliente.
+model Address {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @db.Uuid
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label        String   @default("Casa")
+  fullName     String
+  phone        String
+  line1        String
+  line2        String?
+  neighborhood String?
+  city         String
+  department   String
+  notes        String?
+  isDefault    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ------------------------------------------------------------------ restaurante y sedes
+
+enum RestaurantType {
+  CASUAL
+  GOURMET
+  RAPIDA
+  CAFE
+}
+
+/// Configuración general del restaurante. Hay una sola fila (id = 1) que se edita desde el panel.
+model RestaurantSettings {
+  id                  Int            @id @default(1)
+  name                String         @default("Casa Leña")
+  tagline             String         @default("Cocina de fuego, café y barra")
+  taglineEn           String?
+  description         String         @default("")
+  descriptionEn       String?
+  /// Tipo de restaurante: define el tema visual, el orden del inicio y la acción principal.
+  type                RestaurantType @default(CASUAL)
+  /// Logo subido desde el panel (si no hay, se usa el logotipo tipográfico).
+  logoUrl             String?
+  email               String         @default("hola@casalena.example.co")
+  phone               String         @default("+57 601 555 0123")
+  /// WhatsApp con indicativo 57, solo dígitos.
+  whatsapp            String         @default("573001234567")
+  instagram           String?
+  facebook            String?
+  tiktok              String?
+  /// Enlace para dejar reseña en Google.
+  googleReviewsUrl    String?
+  legalName           String         @default("")
+  nit                 String         @default("")
+  /// Módulos del sitio que se pueden apagar según el tipo de negocio.
+  reservationsEnabled Boolean        @default(true)
+  deliveryEnabled     Boolean        @default(true)
+  pickupEnabled       Boolean        @default(true)
+  eventsEnabled       Boolean        @default(true)
+  giftCardsEnabled    Boolean        @default(true)
+  /// Propina sugerida en pedidos (porcentaje, 0 = no se sugiere).
+  suggestedTipPercent Int            @default(10)
+  isDemo              Boolean        @default(false)
+  updatedAt           DateTime       @updatedAt
+}
+
+model Location {
+  id           String   @id @default(uuid()) @db.Uuid
+  slug         String   @unique
+  name         String
+  address      String
+  neighborhood String?
+  city         String
+  department   String
+  latitude     Float?
+  longitude    Float?
+  phone        String?
+  whatsapp     String?
+  email        String?
+  /// Indicaciones para llegar y parqueadero.
+  directions   String?
+  directionsEn String?
+  parking      String?
+  parkingEn    String?
+  /// Sede principal: la que se muestra en el encabezado y el pie.
+  isMain       Boolean  @default(false)
+  active       Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  isDemo       Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  hours         OpeningHours[]
+  specialDays   SpecialDay[]
+  areas         DiningArea[]
+  deliveryZones DeliveryZone[]
+  reservations  Reservation[]
+  waitlist      WaitlistEntry[]
+  orders        Order[]
+  events        Event[]
+  dishes        DishLocation[]
+}
+
+/// Horario semanal. Puede haber varios turnos por día (p. ej. 07:00–15:00 y 18:00–23:00).
+model OpeningHours {
+  id         String   @id @default(uuid()) @db.Uuid
+  locationId String   @db.Uuid
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  /// 0 = domingo … 6 = sábado.
+  dayOfWeek  Int
+  open       String
+  close      String
+
+  @@index([locationId, dayOfWeek])
+}
+
+/// Festivos, cierres o horarios especiales de una fecha concreta. Reemplaza el horario semanal ese día.
+model SpecialDay {
+  id         String   @id @default(uuid()) @db.Uuid
+  locationId String   @db.Uuid
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  /// Fecha en Bogotá (solo día).
+  date       DateTime @db.Date
+  closed     Boolean  @default(true)
+  open       String?
+  close      String?
+  /// Motivo visible en el sitio: «Navidad», «Evento privado»…
+  note       String?
+  noteEn     String?
+  createdAt  DateTime @default(now())
+
+  @@unique([locationId, date])
+}
+
+// ------------------------------------------------------------------ menú
+
+enum MealService {
+  CAFE
+  ALMUERZO
+  CENA
+}
+
+enum DishTag {
+  VEGETARIANO
+  VEGANO
+  SIN_GLUTEN
+  PICANTE
+  NUEVO
+  MAS_PEDIDO
+}
+
+/// Alérgenos principales (los 14 de la normativa europea agrupados en los más comunes en Colombia).
+enum Allergen {
+  GLUTEN
+  LACTEOS
+  HUEVO
+  FRUTOS_SECOS
+  MANI
+  SOYA
+  PESCADO
+  MARISCOS
+  AJONJOLI
+  MOSTAZA
+  APIO
+  SULFITOS
+}
+
+model MenuCategory {
+  id            String        @id @default(uuid()) @db.Uuid
+  slug          String        @unique
+  name          String
+  nameEn        String?
+  description   String?
+  descriptionEn String?
+  image         String?
+  /// Horarios del día en que aparece la categoría (vacío = todo el día).
+  services      MealService[] @default([])
+  sortOrder     Int           @default(0)
+  active        Boolean       @default(true)
+  isDemo        Boolean       @default(false)
+  createdAt     DateTime      @default(now())
+
+  dishes Dish[]
+}
+
+model Dish {
+  id            String        @id @default(uuid()) @db.Uuid
+  slug          String        @unique
+  categoryId    String        @db.Uuid
+  category      MenuCategory  @relation(fields: [categoryId], references: [id])
+  name          String
+  nameEn        String?
+  description   String
+  descriptionEn String?
+  price         Int
+  image         String?
+  tags          DishTag[]     @default([])
+  allergens     Allergen[]    @default([])
+  /// Vacío = disponible en todos los horarios de su categoría.
+  services      MealService[] @default([])
+  /// Calorías aproximadas (opcional).
+  calories      Int?
+  /// Plato del mes: se destaca en el inicio.
+  isDishOfMonth Boolean       @default(false)
+  /// Visible en la carta.
+  active        Boolean       @default(true)
+  /// «Agotado hoy»: deja de venderse hasta esa fecha y hora.
+  soldOutUntil  DateTime?
+  sortOrder     Int           @default(0)
+  /// Unidades vendidas: ordena «Más pedidos».
+  soldCount     Int           @default(0)
+  isDemo        Boolean       @default(false)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  modifierGroups ModifierGroup[]
+  locations      DishLocation[]
+  favorites      FavoriteDish[]
+
+  @@index([categoryId, sortOrder])
+}
+
+/// Si un plato no tiene filas aquí, se vende en todas las sedes.
+model DishLocation {
+  dishId     String   @db.Uuid
+  dish       Dish     @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  locationId String   @db.Uuid
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  /// Precio propio en la sede (opcional).
+  price      Int?
+
+  @@id([dishId, locationId])
+}
+
+/// Modificadores: «Término de la carne» (elige 1), «Adiciones» (hasta 3), «Sin…».
+model ModifierGroup {
+  id        String           @id @default(uuid()) @db.Uuid
+  dishId    String           @db.Uuid
+  dish      Dish             @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  name      String
+  nameEn    String?
+  minSelect Int              @default(0)
+  maxSelect Int              @default(1)
+  sortOrder Int              @default(0)
+  options   ModifierOption[]
+}
+
+model ModifierOption {
+  id         String        @id @default(uuid()) @db.Uuid
+  groupId    String        @db.Uuid
+  group      ModifierGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  name       String
+  nameEn     String?
+  /// Valor adicional en COP (0 si no cambia el precio).
+  priceDelta Int           @default(0)
+  isDefault  Boolean       @default(false)
+  sortOrder  Int           @default(0)
+}
+
+model FavoriteDish {
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dishId    String   @db.Uuid
+  dish      Dish     @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, dishId])
+}
+
+/// Menú de degustación (cena): varios tiempos con maridaje opcional.
+model TastingMenu {
+  id            String          @id @default(uuid()) @db.Uuid
+  slug          String          @unique
+  name          String
+  nameEn        String?
+  description   String
+  descriptionEn String?
+  price         Int
+  /// Valor adicional del maridaje por persona.
+  pairingPrice  Int?
+  active        Boolean         @default(true)
+  isDemo        Boolean         @default(false)
+  createdAt     DateTime        @default(now())
+  courses       TastingCourse[]
+}
+
+model TastingCourse {
+  id            String      @id @default(uuid()) @db.Uuid
+  menuId        String      @db.Uuid
+  menu          TastingMenu @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  position      Int
+  name          String
+  nameEn        String?
+  description   String
+  descriptionEn String?
+  pairing       String?
+  pairingEn     String?
+
+  @@unique([menuId, position])
+}
+
+// ------------------------------------------------------------------ reservas
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  SEATED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+/// Zonas de la sede (salón, terraza, barra) con su capacidad por franja.
+model DiningArea {
+  id           String   @id @default(uuid()) @db.Uuid
+  locationId   String   @db.Uuid
+  location     Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  slug         String
+  name         String
+  nameEn       String?
+  /// Personas que se pueden recibir en una misma franja.
+  capacity     Int
+  /// Grupo máximo por reserva en esta zona.
+  maxPartySize Int      @default(8)
+  active       Boolean  @default(true)
+  sortOrder    Int      @default(0)
+
+  reservations Reservation[]
+  waitlist     WaitlistEntry[]
+
+  @@unique([locationId, slug])
+}
+
+model Reservation {
+  id              String            @id @default(uuid()) @db.Uuid
+  code            String            @unique
+  /// Secreto para cambiar o cancelar desde el enlace del correo.
+  manageTokenHash String
+  locationId      String            @db.Uuid
+  location        Location          @relation(fields: [locationId], references: [id])
+  areaId          String?           @db.Uuid
+  area            DiningArea?       @relation(fields: [areaId], references: [id], onDelete: SetNull)
+  userId          String?           @db.Uuid
+  user            User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// Fecha y hora de llegada (UTC).
+  startsAt        DateTime
+  /// Duración estimada de la mesa en minutos.
+  durationMin     Int               @default(90)
+  partySize       Int
+  name            String
+  email           String
+  phone           String
+  /// Cumpleaños, aniversario, negocios…
+  occasion        String?
+  notes           String?
+  locale          String            @default("es")
+  status          ReservationStatus @default(CONFIRMED)
+  reminderSentAt  DateTime?
+  cancelledAt     DateTime?
+  isDemo          Boolean           @default(false)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([locationId, startsAt])
+  @@index([status, startsAt])
+}
+
+enum WaitlistStatus {
+  WAITING
+  NOTIFIED
+  SEATED
+  CANCELLED
+}
+
+/// Lista de espera cuando no hay cupo en la franja pedida.
+model WaitlistEntry {
+  id         String         @id @default(uuid()) @db.Uuid
+  locationId String         @db.Uuid
+  location   Location       @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  areaId     String?        @db.Uuid
+  area       DiningArea?    @relation(fields: [areaId], references: [id], onDelete: SetNull)
+  desiredAt  DateTime
+  partySize  Int
+  name       String
+  email      String?
+  phone      String
+  notes      String?
+  locale     String         @default("es")
+  status     WaitlistStatus @default(WAITING)
+  isDemo     Boolean        @default(false)
+  createdAt  DateTime       @default(now())
+
+  @@index([locationId, desiredAt])
+}
+
+// ------------------------------------------------------------------ pedidos
+
+enum OrderType {
+  DELIVERY
+  PICKUP
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  RECEIVED
+  PREPARING
+  READY
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  WOMPI
+  MERCADOPAGO
+  PAYU
+  COD
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  VOIDED
+  ERROR
+  REFUNDED
+}
+
+/// Barrios o zonas con domicilio: costo, pedido mínimo y tiempo estimado.
+model DeliveryZone {
+  id            String   @id @default(uuid()) @db.Uuid
+  locationId    String   @db.Uuid
+  location      Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  name          String
+  /// Barrios cubiertos (para buscar la zona por barrio).
+  neighborhoods String[] @default([])
+  fee           Int
+  minOrder      Int      @default(0)
+  /// Envío gratis desde este subtotal (opcional).
+  freeFrom      Int?
+  etaMinutes    Int      @default(45)
+  active        Boolean  @default(true)
+  sortOrder     Int      @default(0)
+
+  orders Order[]
+}
+
+model Order {
+  id                    String        @id @default(uuid()) @db.Uuid
+  number                String        @unique
+  /// Secreto para seguir el pedido sin sesión.
+  accessTokenHash       String
+  type                  OrderType
+  locationId            String        @db.Uuid
+  location              Location      @relation(fields: [locationId], references: [id])
+  userId                String?       @db.Uuid
+  user                  User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name                  String
+  email                 String
+  phone                 String
+  /// Domicilio (vacío cuando es para recoger).
+  line1                 String?
+  line2                 String?
+  neighborhood          String?
+  city                  String?
+  deliveryZoneId        String?       @db.Uuid
+  deliveryZone          DeliveryZone? @relation(fields: [deliveryZoneId], references: [id], onDelete: SetNull)
+  notes                 String?
+  /// Pedido programado (null = lo antes posible).
+  scheduledFor          DateTime?
+  subtotal              Int
+  deliveryFee           Int           @default(0)
+  discount              Int           @default(0)
+  tip                   Int           @default(0)
+  total                 Int
+  couponCode            String?
+  giftCardCode          String?
+  status                OrderStatus   @default(PENDING_PAYMENT)
+  paymentMethod         PaymentMethod
+  paymentStatus         PaymentStatus @default(PENDING)
+  paymentReference      String        @unique
+  providerTransactionId String?
+  locale                String        @default("es")
+  /// Pedido armado en la web y enviado por WhatsApp.
+  viaWhatsapp           Boolean       @default(false)
+  isDemo                Boolean       @default(false)
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  items  OrderItem[]
+  events OrderEvent[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([locationId, createdAt])
+}
+
+model OrderItem {
+  id        String  @id @default(uuid()) @db.Uuid
+  orderId   String  @db.Uuid
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  dishId    String? @db.Uuid
+  dishSlug  String
+  name      String
+  image     String?
+  /// Modificadores elegidos: [{ group, option, priceDelta }].
+  modifiers Json    @default("[]")
+  /// «Sin cebolla», «bien cocido»…
+  notes     String?
+  unitPrice Int
+  quantity  Int
+  total     Int
+}
+
+model OrderEvent {
+  id        String       @id @default(uuid()) @db.Uuid
+  orderId   String       @db.Uuid
+  order     Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type      String
+  status    OrderStatus?
+  message   String?
+  data      Json?
+  actorId   String?      @db.Uuid
+  createdAt DateTime     @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+// ------------------------------------------------------------------ eventos
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+}
+
+model Event {
+  id            String      @id @default(uuid()) @db.Uuid
+  slug          String      @unique
+  locationId    String?     @db.Uuid
+  location      Location?   @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  title         String
+  titleEn       String?
+  summary       String
+  summaryEn     String?
+  description   String
+  descriptionEn String?
+  image         String?
+  startsAt      DateTime
+  endsAt        DateTime
+  /// Valor por persona en COP (0 = entrada libre).
+  price         Int         @default(0)
+  /// Cupos (null = sin límite).
+  capacity      Int?
+  status        EventStatus @default(PUBLISHED)
+  isDemo        Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  registrations EventRegistration[]
+
+  @@index([status, startsAt])
+}
+
+enum RegistrationStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  CANCELLED
+}
+
+model EventRegistration {
+  id               String             @id @default(uuid()) @db.Uuid
+  code             String             @unique
+  eventId          String             @db.Uuid
+  event            Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId           String?            @db.Uuid
+  user             User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name             String
+  email            String
+  phone            String
+  seats            Int
+  total            Int
+  status           RegistrationStatus @default(PENDING_PAYMENT)
+  paymentMethod    PaymentMethod?
+  paymentReference String?            @unique
+  locale           String             @default("es")
+  createdAt        DateTime           @default(now())
+
+  @@index([eventId])
+}
+
+enum PrivateEventStatus {
+  NEW
+  CONTACTED
+  CONFIRMED
+  DECLINED
+}
+
+/// Solicitudes de eventos privados (cumpleaños, empresas…).
+model PrivateEventRequest {
+  id         String             @id @default(uuid()) @db.Uuid
+  locationId String?            @db.Uuid
+  name       String
+  email      String
+  phone      String
+  company    String?
+  eventType  String
+  date       DateTime           @db.Date
+  guests     Int
+  budget     Int?
+  message    String?
+  status     PrivateEventStatus @default(NEW)
+  createdAt  DateTime           @default(now())
+}
+
+// ------------------------------------------------------------------ marca y comunidad
+
+model TeamMember {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  role      String
+  roleEn    String?
+  bio       String
+  bioEn     String?
+  photo     String?
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  isDemo    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ReviewSource {
+  SITE
+  GOOGLE
+}
+
+model Review {
+  id         String       @id @default(uuid()) @db.Uuid
+  userId     String?      @db.Uuid
+  user       User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  locationId String?      @db.Uuid
+  authorName String
+  rating     Int
+  title      String?
+  body       String
+  /// Idioma en que se escribió (las reseñas no se traducen).
+  locale     String       @default("es")
+  source     ReviewSource @default(SITE)
+  status     ReviewStatus @default(PENDING)
+  /// Destacada en el inicio.
+  featured   Boolean      @default(false)
+  reply      String?
+  isDemo     Boolean      @default(false)
+  createdAt  DateTime     @default(now())
+
+  @@index([status, createdAt])
+}
+
+enum GalleryCategory {
+  COMIDA
+  LUGAR
+  EVENTOS
+}
+
+model GalleryImage {
+  id        String          @id @default(uuid()) @db.Uuid
+  url       String
+  alt       String
+  altEn     String?
+  category  GalleryCategory
+  sortOrder Int             @default(0)
+  active    Boolean         @default(true)
+  isDemo    Boolean         @default(false)
+  createdAt DateTime        @default(now())
+}
+
+// ------------------------------------------------------------------ promociones
+
+enum CouponType {
+  PERCENT
+  FIXED
+  FREE_DELIVERY
+}
+
+model Coupon {
+  id          String     @id @default(uuid()) @db.Uuid
+  code        String     @unique
+  description String?
+  type        CouponType
+  /// Porcentaje (1-90), valor fijo en COP o 0 para domicilio gratis.
+  value       Int
+  minSubtotal Int        @default(0)
+  /// Solo para domicilio o para recoger (null = ambos).
+  orderType   OrderType?
+  maxUses     Int?
+  usedCount   Int        @default(0)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  active      Boolean    @default(true)
+  isDemo      Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+}
+
+enum GiftCardStatus {
+  PENDING_PAYMENT
+  ACTIVE
+  REDEEMED
+  CANCELLED
+}
+
+model GiftCard {
+  id               String         @id @default(uuid()) @db.Uuid
+  code             String         @unique
+  initialAmount    Int
+  balance          Int
+  purchaserName    String
+  purchaserEmail   String
+  recipientName    String
+  recipientEmail   String?
+  message          String?
+  status           GiftCardStatus @default(PENDING_PAYMENT)
+  paymentMethod    PaymentMethod?
+  paymentReference String?        @unique
+  expiresAt        DateTime?
+  isDemo           Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+}
+
+// ------------------------------------------------------------------ contacto
+
+model NewsletterSubscriber {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String   @unique
+  locale    String   @default("es")
+  createdAt DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String
+  handled   Boolean  @default(false)
+  createdAt DateTime @default(now())
 }

@@ -1,15 +1,17 @@
 "use client";
 
 import { useI18n } from "@/i18n/I18nProvider";
-import { SITE, whatsappHref } from "@/lib/site";
+import { whatsappHref } from "@/lib/site";
+import { useSite } from "../SiteProvider";
 import { WhatsAppIcon } from "../icons";
 
 /** Botón flotante de WhatsApp con un mensaje inicial en el idioma de la página. En móvil queda sobre la barra de acciones. */
 export function WhatsAppButton() {
   const { t } = useI18n();
+  const { site } = useSite();
   return (
     <a
-      href={whatsappHref(SITE.whatsapp, t.whatsapp.message)}
+      href={whatsappHref(site.whatsapp, t.whatsapp.message)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${t.whatsapp.label} (${t.a11y.externalLink})`}

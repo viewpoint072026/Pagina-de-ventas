@@ -5,7 +5,7 @@ import { fill } from "@/i18n/dictionaries";
 import { useI18n } from "@/i18n/I18nProvider";
 import { cx } from "@/lib/format";
 import { formatTime, openStatus, type OpenStatus as Status } from "@/lib/hours";
-import { SITE } from "@/lib/site";
+import { useSite } from "../SiteProvider";
 
 /**
  * «Abierto ahora · Cierra a las 22:00». Se calcula en el navegador (la página es estática)
@@ -14,13 +14,14 @@ import { SITE } from "@/lib/site";
 export function OpenStatus({ className, compact }: { className?: string; compact?: boolean }) {
   const { t, lang } = useI18n();
   const [status, setStatus] = useState<Status | null>(null);
+  const { location } = useSite();
 
   useEffect(() => {
-    const tick = () => setStatus(openStatus(SITE.hours));
+    const tick = () => setStatus(openStatus(location.hours, new Date(), location.specialDays));
     tick();
     const id = setInterval(tick, 60_000);
     return () => clearInterval(id);
-  }, []);
+  }, [location]);
 
   if (!status) return <span className={cx("inline-block h-4 w-40", className)} aria-hidden="true" />;
 

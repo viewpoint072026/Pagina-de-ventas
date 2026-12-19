@@ -1,5 +1,6 @@
 /**
- * Temas visuales de la plantilla. Cada tema cambia paleta, tipografía y formas (ver globals.css,
+ * Temas visuales de la plantilla. El tema activo sale del «tipo de restaurante» elegido en el panel
+ * (/admin/configuracion). Cada tema cambia paleta, tipografía y formas (ver globals.css,
  * [data-theme=…]) y, desde la tarea 7, el orden de las secciones del inicio y la acción principal.
  */
 export const THEMES = ["casual", "gourmet", "rapida", "cafe"] as const;
@@ -52,7 +53,3 @@ export const THEME_CONFIG: Record<ThemeKey, ThemeConfig> = {
 export function isTheme(v: unknown): v is ThemeKey {
   return typeof v === "string" && (THEMES as readonly string[]).includes(v);
 }
-
-const envTheme = process.env.NEXT_PUBLIC_RESTAURANT_THEME;
-/** Tema activo del sitio. */
-export const ACTIVE_THEME: ThemeKey = isTheme(envTheme) ? envTheme : "casual";

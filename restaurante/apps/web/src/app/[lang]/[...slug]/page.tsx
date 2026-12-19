@@ -5,7 +5,8 @@ import { PageHeader } from "@/components/ui/Section";
 import { LOCALES } from "@/i18n/config";
 import { localizePath } from "@/i18n/routes";
 import { alternates, resolveLocale } from "@/i18n/server";
-import { SITE, telHref, UPCOMING_SECTIONS, whatsappHref } from "@/lib/site";
+import { telHref, UPCOMING_SECTIONS, whatsappHref } from "@/lib/site";
+import { getSite } from "@/lib/site-server";
 
 /**
  * Secciones que llegan en las próximas tareas: muestran «Próximamente» en lugar de un 404 para
@@ -32,16 +33,17 @@ export default async function UpcomingSection({ params }: Props) {
   const { lang, t } = await resolveLocale(params);
   const section = find((await params).slug);
   if (!section) notFound();
+  const site = await getSite(lang);
 
   return (
     <>
       <PageHeader eyebrow={t.comingSoon.eyebrow} title={t.nav[section.navKey]} lead={t.comingSoon.text} />
       <div className="container-x flex flex-wrap gap-3 py-12">
-        <a href={whatsappHref(SITE.whatsapp, t.whatsapp.message)} target="_blank" rel="noopener noreferrer" className="btn-primary">
+        <a href={whatsappHref(site.whatsapp, t.whatsapp.message)} target="_blank" rel="noopener noreferrer" className="btn-primary">
           WhatsApp
         </a>
-        <a href={telHref(SITE.phone)} className="btn-outline">
-          {t.actions.call} · {SITE.phone}
+        <a href={telHref(site.phone)} className="btn-outline">
+          {t.actions.call} · {site.phone}
         </a>
         <Link href={localizePath("/", lang)} className="btn-ghost">
           {t.actions.backHome}

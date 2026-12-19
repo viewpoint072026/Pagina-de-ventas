@@ -13,8 +13,8 @@ Es la misma tecnología de la tienda Cami y Nick, en un monorepo propio (npm wor
 
 | Tarea | Estado |
 | --- | --- |
-| 1. Base del proyecto y diseño | ✅ Este README |
-| 2. Modelo de datos, API base y panel | Pendiente |
+| 1. Base del proyecto y diseño | ✅ |
+| 2. Modelo de datos, API base y panel | ✅ |
 | 3 a 10 | Pendientes (ver el plan) |
 
 Las secciones que todavía no existen (menú, reservas, pedidos, eventos…) muestran «Próximamente» para que la navegación funcione desde ya.
@@ -29,9 +29,14 @@ npm install
 docker compose up -d                          # PostgreSQL en el puerto 5433 (bases restaurante y restaurante_test) + Mailpit (8026)
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
+npm run db:migrate                            # crea las tablas
+npm run seed -w @restaurante/api              # contenido de demostración bilingüe
+npm run create-admin -w @restaurante/api -- admin@tu-dominio.co 'ClaveSegura123' Nombre Apellido
 npm run dev:api                               # http://localhost:4001/health
 npm run dev:web                               # http://localhost:3001
 ```
+
+Panel de administración: http://localhost:3001/admin (con la cuenta creada por `create-admin`).
 
 Guía de estilo con los cuatro temas: http://localhost:3001/guia-de-estilo (en inglés: `/en/style-guide`).
 
@@ -48,7 +53,7 @@ Los colores de las utilidades de Tailwind son **semánticos** (`bg-bg`, `text-fg
 | `rapida` | Comida rápida | Blanco, rojo y amarillo; Archivo en mayúsculas | Ordenar |
 | `cafe` | Cafeterías y panaderías | Crema clara y café; Fraunces; formas muy redondeadas | Ordenar |
 
-El tema se elige con `NEXT_PUBLIC_RESTAURANT_THEME` (en la tarea 2 pasa al panel). Además del color, cada tema define en `src/lib/themes.ts` qué botón va primero (Reservar u Ordenar) y el orden de las secciones del inicio, que usará la tarea 7. Contraste comprobado en los cuatro: texto ≥ 4.5:1 sobre su fondo.
+El tema sale del **tipo de restaurante** elegido en el panel (`/admin/configuracion`); `NEXT_PUBLIC_RESTAURANT_THEME` solo se usa si la API no responde. Además del color, cada tema define en `src/lib/themes.ts` qué botón va primero (Reservar u Ordenar) y el orden de las secciones del inicio, que usará la tarea 7. Contraste comprobado en los cuatro: texto ≥ 4.5:1 sobre su fondo.
 
 Componentes de la base:
 
@@ -58,6 +63,41 @@ Componentes de la base:
 - **Footer** con dirección, horario agrupado, contacto, enlaces, datos legales y medios de pago.
 - **Estado «Abierto ahora»**: se calcula con la hora de Bogotá (UTC−5), soporta horarios después de medianoche.
 - Utilidades: `btn-primary`, `btn-outline`, `btn-accent`, `btn-ghost`, `btn-on-image`, `field`, `label`, `card`, `tag`, `eyebrow`, `h-display`, `container-x`, `section-y`, y la etiqueta de plato `DishTag` (vegetariano, vegano, sin gluten, picante, nuevo, más pedido, agotado).
+
+## Datos y API (tarea 2)
+
+**Modelo de datos** (`apps/api/prisma/schema.prisma`), completo para todas las tareas: usuarios y sesiones (iguales a la tienda), configuración del restaurante (fila única), sedes con horario semanal de varios turnos y fechas especiales (festivos, cierres), menú (categorías, platos con etiquetas, alérgenos, horarios del día, disponibilidad por sede, «agotado hoy», modificadores), menú de degustación, zonas del salón, reservas, lista de espera, zonas de domicilio, pedidos con historial, eventos e inscripciones, eventos privados, equipo, reseñas con moderación, galería, cupones, tarjetas de regalo, boletín y mensajes.
+
+Convenciones: precios en COP como enteros; textos traducibles con el campo en español y su par `…En` (si falta, se muestra el español); horas `HH:MM` de Bogotá (un cierre menor que la apertura termina después de medianoche); `isDemo` en todo el contenido de demostración.
+
+**API**
+
+| Ruta | Quién | Qué hace |
+| --- | --- | --- |
+| `POST /auth/register · login · refresh · logout · forgot-password · reset-password · change-password`, `GET /auth/me` | Público / sesión | Igual que la tienda: JWT de 15 min + refresh rotativo en cookie httpOnly `casalena_rt`, bloqueo tras 5 intentos. Correos en el idioma del cliente. |
+| `GET /site?lang=es\|en` | Público | Nombre, eslogan, tema, contacto, redes, módulos activos y sedes con horario y festivos, ya traducidos. Lo usa el sitio. |
+| `GET /admin/summary` | Admin | Resumen del día (hora de Bogotá): reservas, lista de espera, pedidos, ventas, ticket promedio, pedidos en curso, ventas de 7 días, pendientes, próximos eventos y platos agotados. |
+| `GET · PUT /admin/settings` | Admin | Configuración del restaurante. |
+| `POST /admin/uploads?kind=logo` | Admin | Sube una imagen (JPG, PNG, WebP o AVIF, máx. 5 MB, se valida el contenido real); se sirve en `/media`. |
+| `GET · POST /admin/locations`, `GET · PATCH · DELETE /admin/locations/:id` | Admin | Sedes. Siempre hay una sola principal; una sede con reservas o pedidos no se borra, se desactiva. |
+| `PUT /admin/locations/:id/hours` | Admin | Reemplaza el horario semanal (valida formato y cruces de turnos). |
+| `POST /admin/locations/:id/special-days`, `DELETE /admin/special-days/:id` | Admin | Festivos, cierres u horarios especiales por fecha. |
+| `GET · PATCH /admin/users` | Admin | Buscar usuarios, dar o quitar rol de administrador, suspender (cierra sus sesiones). |
+
+**Contenido de demostración** (`npm run seed -w @restaurante/api`, idempotente): Casa Leña con sedes en Chapinero (Bogotá, principal) y El Poblado (Medellín, con cierre entre almuerzo y cena), festivos de fin de año, 60 platos en 10 categorías en español e inglés con fotos, etiquetas, alérgenos y modificadores, degustación de 7 tiempos con maridaje, 4 eventos, 3 personas del equipo, 25 reseñas (3 por moderar), 12 fotos de galería, cupones `BIENVENIDA10` y `RECOGEENTIENDA`, y la operación de ejemplo del día (reservas, lista de espera y pedidos de hoy y de la última semana) para que el resumen del panel tenga datos. Cada seed regenera la operación del día. `npm run seed -w @restaurante/api -- --remove-demo` borra todo lo demo y conserva lo real.
+
+## Panel `/admin`
+
+Solo cuentas con rol ADMIN (la API también lo exige). El panel tiene su propia raíz, en español y con la paleta Casa Leña.
+
+- **Ingresar, recuperar y restablecer contraseña** (`/admin/ingresar`, `/admin/recuperar`, `/admin/restablecer`).
+- **Resumen del día**: indicadores, próximas reservas, pedidos en curso, ventas de 7 días, eventos y agotados.
+- **Configuración**: tipo de restaurante (cambia el tema del sitio), nombre, logo, eslogan y descripción bilingües, contacto, redes, enlace de reseñas de Google, módulos activos, propina sugerida y datos legales.
+- **Sedes y horarios**: datos de cada sede, horario con varios turnos por día, festivos y cierres; zonas del salón y de domicilio en lectura (se editan en las tareas 4 y 5).
+- **Usuarios**.
+- Menú, reservas, pedidos, eventos, galería, reseñas y mensajes aparecen en el menú marcados con la tarea que los trae.
+
+El sitio lee la configuración de la API (`src/lib/site-server.ts`) y la guarda un minuto (ISR): los cambios del panel aparecen en máximo un minuto. Si la API no responde, usa los datos de demostración para no caerse.
 
 ## Idiomas (ES / EN)
 
@@ -72,7 +112,8 @@ Componentes de la base:
 ## Pruebas
 
 ```bash
-npm test          # web (rutas, diccionarios, horario) + API (unitarias y e2e; usa la base restaurante_test)
+npm test          # web (rutas, diccionarios, horario) + API (unitarias y e2e; usa la base restaurante_test, migrada con
+                  # DATABASE_URL=…/restaurante_test npm run prisma:deploy -w @restaurante/api)
 npm run lint      # web
 npm run build     # API y web
 ```
@@ -90,8 +131,8 @@ docker build -f apps/web/Dockerfile --build-arg NEXT_PUBLIC_API_URL=https://api.
   --build-arg NEXT_PUBLIC_SITE_URL=https://mirestaurante.co --build-arg NEXT_PUBLIC_RESTAURANT_THEME=casual -t restaurante-web .
 ```
 
-Antes de publicar, reemplaza la dirección, el NIT y los datos legales de demostración en `apps/web/src/lib/site.ts` (en la tarea 2 pasan al panel).
+Antes de publicar: corre las migraciones con la imagen `restaurante-api-tools`, crea el administrador (`npm run create-admin`) y reemplaza nombre, dirección, NIT y horarios de demostración desde el panel. En la web, `API_INTERNAL_URL` apunta a la API desde el servidor (en Docker, `http://api:4001`).
 
 ## Contenido de demostración
 
-Nombre, dirección, teléfono y horario son ficticios. Las fotos son de Unsplash (licencia libre) y se cargan desde su CDN.
+Nombre, direcciones, teléfonos, platos, precios, equipo y reseñas son ficticios y están marcados como demo. Las fotos son de Unsplash (licencia libre) y se cargan desde su CDN.

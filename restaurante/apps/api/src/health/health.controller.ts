@@ -1,9 +1,11 @@
 import { Controller, Get, ServiceUnavailableException } from "@nestjs/common";
 import { SkipThrottle } from "@nestjs/throttler";
+import { Public } from "../auth/decorators";
 import { PrismaService } from "../prisma/prisma.service";
 
 /** Usado por el HEALTHCHECK de Docker y los balanceadores: responde 200 solo si la base de datos contesta. */
 @Controller("health")
+@Public()
 @SkipThrottle()
 export class HealthController {
   constructor(private readonly prisma: PrismaService) {}

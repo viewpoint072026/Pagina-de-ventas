@@ -2,14 +2,15 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { localizePath } from "@/i18n/routes";
-import { formatTime, groupHours } from "@/lib/hours";
-import { NAV_FOOTER, SITE, telHref, whatsappHref } from "@/lib/site";
+import { formatShifts, groupHours } from "@/lib/hours";
+import { mainLocation, mapsHref, NAV_FOOTER, telHref, whatsappHref, type SiteData } from "@/lib/site";
 import { FacebookIcon, InstagramIcon, MailIcon, PhoneIcon, PinIcon, TiktokIcon, WhatsAppIcon } from "../icons";
 import { Logo } from "./Logo";
 
 const SOCIAL_ICONS = { instagram: InstagramIcon, facebook: FacebookIcon, tiktok: TiktokIcon };
 
-export function Footer({ lang, t }: { lang: Locale; t: Dictionary }) {
+export function Footer({ lang, t, site }: { lang: Locale; t: Dictionary; site: SiteData }) {
+  const location = mainLocation(site);
   const href = (p: string) => localizePath(p, lang);
   const dayRange = (from: number, to: number) => (from === to ? t.days[from] : `${t.days[from]} – ${t.days[to]}`);
   const columns = [
@@ -22,13 +23,13 @@ export function Footer({ lang, t }: { lang: Locale; t: Dictionary }) {
     <footer className="bg-inverse text-on-inverse">
       <div className="container-x grid gap-12 py-16 lg:grid-cols-[1.2fr_1fr_1fr] lg:py-20">
         <div className="max-w-sm">
-          <Logo href={href("/")} homeLabel={t.a11y.home} onInverse />
+          <Logo name={site.name} logoUrl={site.logoUrl} href={href("/")} homeLabel={t.a11y.home} onInverse />
           <p className="mt-5 text-[15px] leading-relaxed text-inverse-muted">{t.footer.directOrder}</p>
-          {SITE.social.length > 0 && (
+          {site.social.length > 0 && (
             <div className="mt-6">
               <p className="eyebrow mb-3 !text-inverse-muted">{t.footer.follow}</p>
               <div className="flex gap-2">
-                {SITE.social.map((s) => {
+                {site.social.map((s) => {
                   const Icon = SOCIAL_ICONS[s.key];
                   return (
                     <a key={s.key} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="grid h-10 w-10 place-items-center rounded-full border border-on-inverse/20 hover:border-on-inverse/60">
@@ -45,28 +46,28 @@ export function Footer({ lang, t }: { lang: Locale; t: Dictionary }) {
           <p className="eyebrow mb-4 !text-inverse-muted">{t.footer.visit}</p>
           <ul className="space-y-3 text-[15px]">
             <li>
-              <a href={SITE.mapsUrl} target="_blank" rel="noopener noreferrer" className="flex gap-2.5 hover:text-highlight">
+              <a href={mapsHref(location)} target="_blank" rel="noopener noreferrer" className="flex gap-2.5 hover:text-highlight">
                 <PinIcon className="mt-0.5 h-[18px] w-[18px] shrink-0" />
                 <span>
-                  {SITE.address.street}
+                  {location.address}
                   <br />
-                  {SITE.address.area}, {SITE.address.city}
+                  {location.neighborhood ? `${location.neighborhood}, ` : ""}{location.city}
                 </span>
               </a>
             </li>
             <li>
-              <a href={telHref(SITE.phone)} className="flex items-center gap-2.5 hover:text-highlight">
-                <PhoneIcon className="h-[18px] w-[18px]" /> {SITE.phone}
+              <a href={telHref(site.phone)} className="flex items-center gap-2.5 hover:text-highlight">
+                <PhoneIcon className="h-[18px] w-[18px]" /> {site.phone}
               </a>
             </li>
             <li>
-              <a href={whatsappHref(SITE.whatsapp, t.whatsapp.message)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 hover:text-highlight">
+              <a href={whatsappHref(site.whatsapp, t.whatsapp.message)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 hover:text-highlight">
                 <WhatsAppIcon className="h-[18px] w-[18px]" /> WhatsApp
               </a>
             </li>
             <li>
-              <a href={`mailto:${SITE.email}`} className="flex items-center gap-2.5 break-all hover:text-highlight">
-                <MailIcon className="h-[18px] w-[18px] shrink-0" /> {SITE.email}
+              <a href={`mailto:${site.email}`} className="flex items-center gap-2.5 break-all hover:text-highlight">
+                <MailIcon className="h-[18px] w-[18px] shrink-0" /> {site.email}
               </a>
             </li>
           </ul>
@@ -75,10 +76,10 @@ export function Footer({ lang, t }: { lang: Locale; t: Dictionary }) {
         <div>
           <p className="eyebrow mb-4 !text-inverse-muted">{t.footer.hours}</p>
           <dl className="space-y-2 text-[15px]">
-            {groupHours(SITE.hours).map((g) => (
+            {groupHours(location.hours).map((g) => (
               <div key={g.from} className="flex justify-between gap-4 border-b border-on-inverse/10 pb-2">
                 <dt className="text-inverse-muted">{dayRange(g.from, g.to)}</dt>
-                <dd>{g.hours ? `${formatTime(g.hours.open, lang)} – ${formatTime(g.hours.close, lang)}` : "—"}</dd>
+                <dd className="text-right">{g.hours.length ? formatShifts(g.hours, lang) : t.footer.closed}</dd>
               </div>
             ))}
           </dl>
@@ -106,10 +107,10 @@ export function Footer({ lang, t }: { lang: Locale; t: Dictionary }) {
         <div className="container-x grid gap-6 py-8 text-xs text-inverse-muted md:grid-cols-[1fr_auto] md:items-end">
           <div className="space-y-1.5">
             <p>
-              {SITE.legalName} · NIT {SITE.nit}
+              {site.legalName}{site.nit ? ` · NIT ${site.nit}` : ""}
             </p>
             <p>
-              © {new Date().getFullYear()} {SITE.name}. {t.footer.rights} {t.footer.demo}
+              © {new Date().getFullYear()} {site.name}. {t.footer.rights}{site.isDemo ? ` ${t.footer.demo}` : ""}
             </p>
             <p>
               <a href="https://www.sic.gov.co" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:text-on-inverse hover:underline">
