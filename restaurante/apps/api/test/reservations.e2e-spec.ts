@@ -102,16 +102,13 @@ describe("Reservas y lista de espera (e2e)", () => {
     expect((await ctx.http().post("/reservations/manage").send({ code: "CL-AAAAAA", token })).status).toBe(404);
   });
 
-  it("cambia la reserva y avisa con un enlace nuevo", async () => {
+  it("cambia la reserva y avisa con el mismo enlace", async () => {
     const res = await ctx.http().patch("/reservations/manage").send({ code, token, date, time: "13:00", partySize: 4 });
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ time: "13:00", partySize: 4, durationMin: 120 });
     expect(res.body.area.slug).toBe("terraza");
     const mail = await lastMail(ctx, (x) => x.template === "reservationChanged");
-    const newToken = decodeURIComponent(/[?&]t=([^&\s]+)/.exec(mail.text)![1]);
-    // El enlace anterior deja de servir.
-    expect((await ctx.http().post("/reservations/manage").send({ code, token })).status).toBe(404);
-    token = newToken;
+    expect(decodeURIComponent(/[?&]t=([^&\s]+)/.exec(mail.text)![1])).toBe(token);
     expect((await ctx.http().post("/reservations/manage").send({ code, token })).status).toBe(200);
   });
 

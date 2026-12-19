@@ -10,7 +10,6 @@ import { groupSlots, upcomingDays, type Availability, type ReservationOptions } 
 import { whatsappHref } from "@/lib/site";
 
 export type Selection = { location: string; partySize: number; date: string; time: string | null; area: string | null };
-type Loc = ReservationOptions["locations"][number];
 
 const STRIP_DAYS = 14;
 const QUICK_PARTY = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -171,7 +170,7 @@ export function TimePicker({
 
   const usable = (s: Availability["slots"][number]) => (value.area ? s.areas.includes(value.area) : s.areas.length > 0);
   const anyOpen = data.slots.some(usable);
-  const areaFits = (a: Availability["areas"][number]) => value.partySize <= a.maxPartySize;
+  const areaFits = (a: { maxPartySize: number }) => value.partySize <= a.maxPartySize;
 
   if (data.closed || data.slots.length === 0) {
     return (

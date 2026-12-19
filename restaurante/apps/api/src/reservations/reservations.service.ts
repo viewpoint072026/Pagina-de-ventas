@@ -206,7 +206,8 @@ export class ReservationsService implements OnModuleInit, OnModuleDestroy {
         include: { location: true, area: true },
       });
     });
-    void this.notify(updated, "reservationChanged");
+    // El cliente conserva su enlace: el correo lleva el mismo token.
+    void this.notify(updated, "reservationChanged", dto.token);
     return this.present(updated, lang);
   }
 

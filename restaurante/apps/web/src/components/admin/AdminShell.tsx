@@ -17,7 +17,7 @@ const NAV: { title: string; items: NavItem[] }[] = [
     title: "Operación",
     items: [
       { href: "/admin", label: "Resumen del día", icon: ChartIcon },
-      { href: "/admin/reservas", label: "Reservas", icon: CalendarIcon, task: 4 },
+      { href: "/admin/reservas", label: "Reservas", icon: CalendarIcon },
       { href: "/admin/pedidos", label: "Pedidos", icon: BagIcon, task: 5 },
       { href: "/admin/mensajes", label: "Mensajes", icon: ChatIcon, task: 7 },
     ],
