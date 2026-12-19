@@ -7,7 +7,7 @@ const dev = process.env.NODE_ENV !== "production";
 /**
  * Política de contenido (la misma base de la tienda): scripts propios (Next necesita 'unsafe-inline'
  * para su arranque sin nonces), llamadas a la API y formularios hacia PayU WebCheckout.
- * Los mapas de OpenStreetMap (tarea 7) se agregarán en frame-src cuando existan.
+ * Los mapas de las sedes se embeben desde OpenStreetMap (frame-src).
  */
 const csp = [
   "default-src 'self'",
@@ -17,6 +17,7 @@ const csp = [
   "font-src 'self' data:",
   `connect-src 'self' ${api.origin}${dev ? " ws:" : ""}`,
   "form-action 'self' https://checkout.payulatam.com https://sandbox.checkout.payulatam.com",
+  "frame-src https://www.openstreetmap.org",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "object-src 'none'",

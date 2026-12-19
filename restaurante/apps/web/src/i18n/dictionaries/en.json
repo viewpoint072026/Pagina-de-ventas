@@ -79,15 +79,471 @@
     "eyebrow": "Chapinero · Bogotá",
     "title": "Wood-fire kitchen, coffee and bar",
     "lead": "We open with the first coffee of the morning and close with the last embers. One place for breakfast, a quick lunch or a celebration with a tasting menu.",
-    "momentsTitle": "A restaurant for every time of day",
+    "momentsTitle": "A restaurant for every moment of the day",
     "moments": [
-      { "time": "7:00 am – 11:30 am", "name": "Coffee", "text": "Single-origin Colombian coffee, freshly baked sourdough and unhurried breakfasts." },
-      { "time": "12:00 pm – 3:00 pm", "name": "Lunch", "text": "Daily set menu, bowls and wood-fired burgers. Eat in or pick up in 15 minutes." },
-      { "time": "6:00 pm – 11:00 pm", "name": "Dinner", "text": "A seven-course tasting menu, wine pairing and signature cocktails around the fire." }
+      {
+        "time": "7:00 am – 11:30 am",
+        "name": "Coffee",
+        "text": "Single-origin Colombian coffee, freshly baked sourdough and unhurried breakfasts."
+      },
+      {
+        "time": "12:00 pm – 3:00 pm",
+        "name": "Lunch",
+        "text": "Daily set menu, bowls and wood-fired burgers. Eat in or pick up in 15 minutes."
+      },
+      {
+        "time": "6:00 pm – 11:00 pm",
+        "name": "Dinner",
+        "text": "Seven-course tasting menu, wine pairing and signature cocktails around the fire."
+      }
     ],
     "directTitle": "Order direct and save",
-    "directText": "Delivery apps charge restaurants 15% to 35% per order. Ordering on our website or WhatsApp costs you less and supports a local kitchen.",
-    "comingSoon": "We are cooking up the rest of the site: menu, reservations, ordering and events are coming soon."
+    "directText": "Delivery apps charge restaurants 15% to 35% per order. Ordering on our website or by WhatsApp costs you less and supports the local kitchen.",
+    "ratingBadge": "{average} out of 5 · {count} reviews",
+    "info": {
+      "address": "Address",
+      "hours": "Today's hours",
+      "closedToday": "Closed today",
+      "contact": "Bookings and orders",
+      "allLocations": "See all locations"
+    },
+    "dishOfMonth": {
+      "eyebrow": "Dish of the month",
+      "text": "Every month the kitchen picks one dish to celebrate seasonal produce. Order it before it's gone.",
+      "cta": "Order this dish"
+    },
+    "popular": {
+      "eyebrow": "Most ordered",
+      "title": "House favorites",
+      "cta": "See the full menu"
+    },
+    "menuPreview": {
+      "eyebrow": "The menu",
+      "title": "A look at the menu",
+      "lead": "Real prices, no PDFs: easier to choose before you come or order delivery."
+    },
+    "tasting": {
+      "eyebrow": "Tasting menu",
+      "perPerson": "per person",
+      "pairing": "Optional wine pairing: {price}",
+      "cta": "Book the tasting menu"
+    },
+    "reviews": {
+      "eyebrow": "What people say",
+      "title": "Guest reviews",
+      "cta": "Read all reviews"
+    },
+    "events": {
+      "eyebrow": "What's on",
+      "title": "Upcoming events",
+      "cta": "See all events",
+      "free": "Free entry",
+      "from": "From {price}"
+    },
+    "gallery": {
+      "eyebrow": "Gallery",
+      "title": "Fire, table and long conversations",
+      "cta": "See the gallery"
+    },
+    "story": {
+      "eyebrow": "Our story",
+      "title": "We cook Colombia with fire",
+      "text": "Casa Leña was born around a wood-fired oven in Chapinero. We buy directly from farms and fishermen, bake bread every dawn and let the fire do the rest.",
+      "cta": "Meet the team"
+    },
+    "location": {
+      "eyebrow": "Visit us",
+      "title": "Where we are",
+      "lead": "Easy to reach, with partner parking and a few blocks from TransMilenio."
+    }
+  },
+  "about": {
+    "title": "About us",
+    "lead": "We are a neighborhood restaurant open all day: specialty coffee in the morning, honest lunch at noon and wood-fire cooking at night.",
+    "storyEyebrow": "Since 2019",
+    "storyTitle": "A wood-fired oven, a long table and lots of heart",
+    "story": [
+      "Casa Leña started as the dream of three friends who wanted to cook like on their grandparents' farms: with firewood, with patience and with whatever the land gives each season.",
+      "We opened in an old house in Chapinero with an oven we built by hand. In the morning the sourdough comes out; at noon, the daily set menu; and at night the fire takes center stage with a tasting menu that travels through Colombia's regions.",
+      "Today we have two locations and a team of more than forty people, but we still buy directly from producers, bake every dawn and welcome you as if it were our home."
+    ],
+    "values": [
+      {
+        "title": "Local produce",
+        "text": "Over 80% of what we cook comes from Colombian farms, fishermen and roasters we work with directly."
+      },
+      {
+        "title": "Fire and time",
+        "text": "Wood, charcoal and ash. We ferment, smoke and age in-house: patience is an ingredient too."
+      },
+      {
+        "title": "Fair prices",
+        "text": "We pay our suppliers fairly and charge fairly. That's why we'd rather you order direct than through apps."
+      }
+    ],
+    "teamEyebrow": "The team",
+    "teamTitle": "The hands behind the fire",
+    "suppliersEyebrow": "Suppliers",
+    "suppliersTitle": "We buy from the people who grow it",
+    "suppliers": [
+      {
+        "name": "Finca La Esperanza",
+        "place": "Pitalito, Huila",
+        "product": "Specialty coffee"
+      },
+      {
+        "name": "Bahía Solano fishermen's association",
+        "place": "Chocó",
+        "product": "Small-scale Pacific fishing"
+      },
+      {
+        "name": "Granja Los Arrayanes",
+        "place": "Sopó, Cundinamarca",
+        "product": "Pasture-raised dairy and eggs"
+      },
+      {
+        "name": "Cacao de Tumaco",
+        "place": "Nariño",
+        "product": "Fine-flavor cacao"
+      }
+    ],
+    "pressEyebrow": "Press and awards",
+    "pressTitle": "What they've said about us",
+    "press": [
+      {
+        "outlet": "Sabores Magazine (demo)",
+        "quote": "One of the most honest wood-fired ovens in Bogotá.",
+        "year": "2025"
+      },
+      {
+        "outlet": "Bogotá Food Guide (demo)",
+        "quote": "Best breakfast in Chapinero.",
+        "year": "2024"
+      },
+      {
+        "outlet": "Mesa Colombiana Awards (demo)",
+        "quote": "Finalist: local produce cooking.",
+        "year": "2024"
+      }
+    ],
+    "ctaTitle": "Come and see us",
+    "ctaText": "Book a table or order delivery. And if you want to celebrate something special, we'll plan the event with you."
+  },
+  "gallery": {
+    "title": "Gallery",
+    "lead": "The food, the place and the events at Casa Leña. Tap a photo to see it larger.",
+    "all": "All",
+    "filterLabel": "Filter photos",
+    "categories": {
+      "COMIDA": "Food",
+      "LUGAR": "The place",
+      "EVENTOS": "Events"
+    },
+    "open": "Enlarge: {alt}",
+    "viewer": "Photo viewer",
+    "close": "Close",
+    "prev": "Previous photo",
+    "next": "Next photo",
+    "counter": "{n} of {total}",
+    "empty": "Photos coming soon."
+  },
+  "reviews": {
+    "title": "Reviews",
+    "lead": "Real opinions from our guests. We publish every review that follows our guidelines, good and not so good.",
+    "outOf": "out of 5",
+    "basedOn": "{count} reviews",
+    "filterLabel": "Filter by rating",
+    "all": "All",
+    "stars": "{n} stars",
+    "oneStar": "1 star",
+    "ratingLabel": "{n} out of 5 stars",
+    "reply": "Reply from {name}",
+    "fromGoogle": "Google review",
+    "inEnglish": "Written in Spanish",
+    "prev": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {pages}",
+    "empty": "No reviews with this rating yet.",
+    "writeEyebrow": "Your opinion matters",
+    "writeTitle": "Leave a review",
+    "writeLead": "We check every review before publishing it (usually within 24 hours). We never edit what you write.",
+    "googleCta": "Review us on Google",
+    "form": {
+      "name": "Your name",
+      "namePlaceholder": "As it will appear on the review",
+      "rating": "Rating",
+      "title": "Title (optional)",
+      "titlePlaceholder": "Sum up your visit",
+      "body": "Your review",
+      "bodyPlaceholder": "What did you order? How was the service?",
+      "submit": "Send review",
+      "success": "Thanks for your review!",
+      "successText": "We'll publish it once we've checked it. It usually takes less than a day.",
+      "another": "Write another"
+    }
+  },
+  "locations": {
+    "title": "Locations and hours",
+    "lead": "Find the nearest location, today's hours and how to get there.",
+    "main": "Main location",
+    "hours": "Hours",
+    "today": "Today",
+    "closed": "Closed",
+    "special": "Special dates",
+    "specialClosed": "Closed",
+    "directions": "Getting there",
+    "parking": "Parking",
+    "map": "Map of {name}",
+    "openMap": "Open in map",
+    "contact": "Contact"
+  },
+  "contact": {
+    "title": "Contact",
+    "lead": "Reach us however you prefer. WhatsApp is the fastest.",
+    "channels": "Direct channels",
+    "whatsappText": "Replies within minutes, 7 am to 10 pm.",
+    "phoneText": "Bookings and orders by phone.",
+    "emailText": "For suppliers, press and jobs.",
+    "formTitle": "Send us a message",
+    "formLead": "We'll reply by email within one business day.",
+    "eventsHint": "Planning a birthday or a company event? Tell us the date and number of guests.",
+    "form": {
+      "name": "Name",
+      "email": "Email",
+      "phone": "Mobile (optional)",
+      "subject": "Subject",
+      "message": "Message",
+      "messagePlaceholder": "Tell us how we can help",
+      "submit": "Send message",
+      "success": "Message sent",
+      "successText": "Thanks for writing. We'll reply soon to the email you gave us.",
+      "another": "Send another message"
+    },
+    "subjects": {
+      "general": "General enquiry",
+      "reservas": "Bookings",
+      "pedidos": "Orders and delivery",
+      "eventos": "Events and celebrations",
+      "trabajo": "Work with us",
+      "proveedores": "Suppliers",
+      "prensa": "Press"
+    }
+  },
+  "forms": {
+    "privacyPrefix": "I accept the",
+    "privacyLink": "personal data processing policy",
+    "privacyRequired": "You must accept the data processing policy.",
+    "required": "This field is required.",
+    "invalidEmail": "Enter a valid email.",
+    "sending": "Sending…",
+    "error": "We couldn't send it. Please try again in a moment.",
+    "honeypot": "Leave this field empty"
+  },
+  "newsletter": {
+    "title": "Get the dish of the month",
+    "text": "One email a month with news, events and offers for direct orders. No spam.",
+    "label": "Your email",
+    "placeholder": "you@example.com",
+    "submit": "Subscribe",
+    "success": "Done! Check your inbox for our welcome email."
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "lead": "What people ask us most about bookings, orders, allergies and events.",
+    "groups": [
+      {
+        "title": "Bookings",
+        "items": [
+          {
+            "q": "Do I need to book?",
+            "a": "Not for lunch. For dinner and the tasting menu we recommend it, especially Thursday to Saturday."
+          },
+          {
+            "q": "Can I change or cancel my booking?",
+            "a": "Yes. Your confirmation email has a link to change or cancel it. You can also message us on WhatsApp."
+          },
+          {
+            "q": "How long do you hold the table?",
+            "a": "We hold it for 15 minutes. If you're running late, let us know on WhatsApp and we'll do our best to keep it."
+          },
+          {
+            "q": "What if you're fully booked?",
+            "a": "Join the waitlist: we'll message you on WhatsApp if a table opens up."
+          }
+        ]
+      },
+      {
+        "title": "Orders and delivery",
+        "items": [
+          {
+            "q": "Where do you deliver?",
+            "a": "We cover several areas of Bogotá and Medellín. When you enter your address we show the delivery fee and minimum order."
+          },
+          {
+            "q": "Why order direct instead of through apps?",
+            "a": "Apps charge restaurants 15% to 35% of every order. Ordering on our website or by WhatsApp costs you less and the full amount goes to the kitchen."
+          },
+          {
+            "q": "Which payment methods do you accept?",
+            "a": "Debit and credit cards, PSE, Nequi and cash on delivery, depending on the active payment gateway."
+          },
+          {
+            "q": "Can I schedule an order?",
+            "a": "Yes, you can choose the delivery or pickup time when you order."
+          }
+        ]
+      },
+      {
+        "title": "Allergies and diets",
+        "items": [
+          {
+            "q": "Do you have vegetarian, vegan and gluten-free options?",
+            "a": "Yes. Every dish on the menu has its labels and you can filter by diet and allergens."
+          },
+          {
+            "q": "I have an allergy. What should I do?",
+            "a": "Write it in the booking or order notes and tell your server. We cook in a shared kitchen, so we can't guarantee the total absence of traces."
+          }
+        ]
+      },
+      {
+        "title": "Visits and events",
+        "items": [
+          {
+            "q": "Is there parking?",
+            "a": "We partner with a nearby car park. The locations page has the details for each one."
+          },
+          {
+            "q": "Are pets allowed?",
+            "a": "Yes, they're welcome on the terrace."
+          },
+          {
+            "q": "Do you host private events?",
+            "a": "Yes: birthdays, company dinners and celebrations for 10 to 80 guests. Write to us from the private events or contact page."
+          },
+          {
+            "q": "Do you sell gift cards?",
+            "a": "Yes, you can buy them online and send them by email to anyone."
+          }
+        ]
+      }
+    ],
+    "stillTitle": "Didn't find your answer?",
+    "stillText": "Write to us and we'll help."
+  },
+  "legal": {
+    "updated": "Last updated: {date}",
+    "template": "Sample text for the demo. Before publishing the site, have a lawyer review and adapt it to your business.",
+    "terms": {
+      "title": "Terms and conditions",
+      "lead": "Terms of use for the website and for {name}'s booking, ordering, event and gift card services.",
+      "sections": [
+        {
+          "title": "1. Who we are",
+          "body": "This site is operated by {legalName}, tax ID (NIT) {nit}, located at {address}. You can reach us at {email} or {phone}."
+        },
+        {
+          "title": "2. Use of the site",
+          "body": "By using this site you accept these terms. You agree to provide truthful information and not to use the site for unlawful purposes or in ways that affect how it works."
+        },
+        {
+          "title": "3. Prices and availability",
+          "body": "Prices are in Colombian pesos and include applicable taxes (consumption tax). They may change without notice, but we honor the price shown when you confirmed your order. Some dishes depend on the season and may sell out."
+        },
+        {
+          "title": "4. Orders and payments",
+          "body": "An order is accepted when you receive the confirmation. Online payments are processed by certified gateways; we never store your card details. The delivery fee and estimated time are shown before you pay."
+        },
+        {
+          "title": "5. Changes, cancellations and withdrawal",
+          "body": "Because these are perishable foods prepared to order, the right of withdrawal does not apply (article 47 of Law 1480 of 2011). If your order arrives incomplete or with a quality issue, write to us within 24 hours and we'll fix it with a replacement or refund."
+        },
+        {
+          "title": "6. Bookings",
+          "body": "We hold the table for 15 minutes after the booked time. For large groups or the tasting menu we may ask for a deposit, refunded if you cancel at least 24 hours in advance."
+        },
+        {
+          "title": "7. Events and gift cards",
+          "body": "The terms of each event (seats, deposits and cancellation) are on its page. Gift cards are valid for the period stated at purchase, cannot be exchanged for cash and can be used at any location."
+        },
+        {
+          "title": "8. Reviews and user content",
+          "body": "Reviews are moderated before publication. We don't publish offensive or discriminatory content, third parties' personal data or advertising. We may reply to reviews publicly."
+        },
+        {
+          "title": "9. Intellectual property",
+          "body": "The brand, texts, design and photos on this site belong to {legalName} or their authors and may not be used without permission."
+        },
+        {
+          "title": "10. Governing law and complaints",
+          "body": "These terms are governed by Colombian law, in particular Law 1480 of 2011 (Consumer Statute) and Law 527 of 1999 (e-commerce). You can submit requests and complaints to {email}; you may also contact the Superintendence of Industry and Commerce (SIC)."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "lead": "How we use the data you give us on this site and the cookies it uses.",
+      "sections": [
+        {
+          "title": "1. What data we collect",
+          "body": "Name, email, mobile number and address when you book, order, sign up, subscribe to the newsletter or write to us. Also basic technical data (browser, pages visited) so the site works and stays secure."
+        },
+        {
+          "title": "2. What we use it for",
+          "body": "To manage your bookings and orders, send confirmations, answer your messages, improve our service and, if you allow it, send you the newsletter. We don't sell your data."
+        },
+        {
+          "title": "3. Who we share it with",
+          "body": "Only with providers needed to deliver the service: payment gateways, email delivery, website hosting and couriers (only the order's name, address and phone). All of them must protect it."
+        },
+        {
+          "title": "4. Cookies",
+          "body": "We use essential cookies for your session, language and cart. We don't use third-party advertising cookies."
+        },
+        {
+          "title": "5. How long we keep it",
+          "body": "For as long as you have a relationship with us and for the period required by law (for example, accounting and billing records)."
+        },
+        {
+          "title": "6. Your rights",
+          "body": "You can access, update, correct and ask us to delete your data, or withdraw your consent, by writing to {email}. Details are in our personal data processing policy (Habeas Data)."
+        }
+      ]
+    },
+    "habeasData": {
+      "title": "Personal data processing policy",
+      "lead": "In compliance with Colombian Law 1581 of 2012 and Decree 1074 of 2015 (which compiled Decree 1377 of 2013).",
+      "sections": [
+        {
+          "title": "1. Data controller",
+          "body": "{legalName}, tax ID (NIT) {nit}, located at {address}, email {email}, phone {phone}."
+        },
+        {
+          "title": "2. Processing and purposes",
+          "body": "We collect, store, use and share your data to: manage bookings, orders, events and gift cards; handle requests and complaints; send service communications; send you the newsletter and promotions if you agreed; meet legal and accounting obligations; and improve our services."
+        },
+        {
+          "title": "3. Sensitive data and minors",
+          "body": "We don't ask for sensitive data. If you tell us about an allergy or health condition so we can prepare your food, we use it only for that purpose and providing it is optional. We don't collect data from minors without their guardian's authorization."
+        },
+        {
+          "title": "4. Your rights",
+          "body": "As the data subject you can: access, update and correct your data; request proof of your consent; be informed of how we use it; file complaints with the Superintendence of Industry and Commerce; withdraw consent or request deletion when there's no legal duty to keep it; and access your data free of charge."
+        },
+        {
+          "title": "5. How to exercise your rights",
+          "body": "Write to {email} with your name, ID number, request and a way to reply. Enquiries are answered within 10 business days and complaints within 15 business days, extendable as allowed by law."
+        },
+        {
+          "title": "6. Newsletter",
+          "body": "You can unsubscribe from the newsletter at any time by writing to us or replying to any of our emails."
+        },
+        {
+          "title": "7. Effective date",
+          "body": "This policy is effective from its publication. Data will be kept as long as necessary for the purposes described. Any significant change will be announced on this site."
+        }
+      ]
+    }
   },
   "comingSoon": {
     "eyebrow": "Coming soon",

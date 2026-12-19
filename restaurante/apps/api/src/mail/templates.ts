@@ -10,6 +10,8 @@ export type TemplateVars = {
   welcome: Base & { name: string };
   passwordReset: Base & { name: string; url: string; minutes: number };
   passwordChanged: Base & { name: string; recoverUrl: string };
+  contactNotice: Base & { name: string; email: string; phone: string; subject: string; message: string; adminUrl: string };
+  newsletterWelcome: Base;
 };
 export type TemplateName = keyof TemplateVars;
 
@@ -68,6 +70,30 @@ const templates: { [K in TemplateName]: (v: TemplateVars[K]) => Rendered } = {
           subject: "Tu contraseña cambió",
           html: layout(v, "Tu contraseña cambió", p(`Hola, ${esc(v.name)}. La contraseña de tu cuenta se acaba de cambiar y cerramos las demás sesiones.`) + p(`Si no fuiste tú, recupera el acceso en ${esc(v.recoverUrl)}.`)),
           text: `Hola, ${v.name}. Tu contraseña cambió. Si no fuiste tú: ${v.recoverUrl}`,
+        },
+  // Aviso interno al restaurante: siempre en español (es para el equipo, no para el cliente).
+  contactNotice: (v) => ({
+    subject: `Nuevo mensaje: ${v.subject} · ${v.name}`,
+    html: layout(
+      v,
+      `Nuevo mensaje de ${v.name}`,
+      p(`<strong>Asunto:</strong> ${esc(v.subject)}<br><strong>Correo:</strong> ${esc(v.email)}${v.phone ? `<br><strong>Teléfono:</strong> ${esc(v.phone)}` : ""}`) +
+        p(esc(v.message).replace(/\n/g, "<br>")) +
+        button(v.adminUrl, "Ver en el panel"),
+    ),
+    text: `Nuevo mensaje de ${v.name} (${v.email}${v.phone ? `, ${v.phone}` : ""})\nAsunto: ${v.subject}\n\n${v.message}\n\nPanel: ${v.adminUrl}`,
+  }),
+  newsletterWelcome: (v) =>
+    v.locale === "en"
+      ? {
+          subject: `You're on the ${v.restaurant} list`,
+          html: layout(v, "Thanks for subscribing", p("Once a month we'll send you the dish of the month, upcoming events and exclusive offers for direct orders. No spam.") + button(v.webUrl + "/en", "Visit the website") + p(`To unsubscribe, reply to any of our emails or write to us from the contact page.`)),
+          text: `Thanks for subscribing to ${v.restaurant}. Once a month: dish of the month, events and offers. ${v.webUrl}/en`,
+        }
+      : {
+          subject: `Ya estás en la lista de ${v.restaurant}`,
+          html: layout(v, "Gracias por suscribirte", p("Una vez al mes te contaremos el plato del mes, los próximos eventos y ofertas exclusivas para pedidos directos. Sin spam.") + button(v.webUrl, "Ir al sitio") + p("Para darte de baja, escríbenos desde la página de contacto.")),
+          text: `Gracias por suscribirte a ${v.restaurant}. Una vez al mes: plato del mes, eventos y ofertas. ${v.webUrl}`,
         },
 };
 
