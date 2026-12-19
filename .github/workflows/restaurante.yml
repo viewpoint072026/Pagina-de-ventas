@@ -24,11 +24,13 @@ jobs:
     env:
       NODE_ENV: test
       DATABASE_URL: postgresql://restaurante:restaurante@localhost:5432/restaurante_test?schema=public
+      JWT_ACCESS_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: restaurante/package-lock.json }
       - run: npm ci
+      - run: npm run prisma:deploy -w @restaurante/api
       - run: npm run build -w @restaurante/api
       - run: npm test -w @restaurante/api
       - run: npm run test:e2e -w @restaurante/api

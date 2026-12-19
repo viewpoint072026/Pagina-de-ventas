@@ -2,6 +2,9 @@ import { loadConfig } from "./config";
 
 describe("loadConfig", () => {
   const saved = { ...process.env };
+  beforeEach(() => {
+    process.env.JWT_ACCESS_SECRET = "test-secret-test-secret-test-secret-1234";
+  });
   afterEach(() => {
     process.env = { ...saved };
   });
@@ -32,6 +35,26 @@ describe("loadConfig", () => {
     process.env.NODE_ENV = "production";
     process.env.WEB_ORIGIN = "http://localhost:3001";
     expect(() => loadConfig()).toThrow(/WEB_ORIGIN/);
+  });
+
+  it("exige secreto JWT fuerte y SMTP en producción", () => {
+    process.env.NODE_ENV = "production";
+    process.env.WEB_ORIGIN = "https://casalena.co";
+    process.env.JWT_ACCESS_SECRET = "change-me";
+    expect(() => loadConfig()).toThrow(/JWT_ACCESS_SECRET/);
+    process.env.JWT_ACCESS_SECRET = "x".repeat(40);
+    process.env.MAIL_DRIVER = "console";
+    expect(() => loadConfig()).toThrow(/MAIL_DRIVER/);
+    process.env.MAIL_DRIVER = "smtp";
+    delete process.env.SMTP_URL;
+    expect(() => loadConfig()).toThrow(/SMTP_URL/);
+    process.env.SMTP_URL = "smtp://u:p@mail.example:587";
+    expect(loadConfig().mail.driver).toBe("smtp");
+  });
+
+  it("falta el secreto JWT", () => {
+    delete process.env.JWT_ACCESS_SECRET;
+    expect(() => loadConfig()).toThrow(/JWT_ACCESS_SECRET/);
   });
 
   it("rechaza un puerto inválido", () => {

@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { cx } from "@/lib/format";
-import { ACTIVE_THEME, THEMES, type ThemeKey } from "@/lib/themes";
+import { THEMES, type ThemeKey } from "@/lib/themes";
+import { useSite } from "../SiteProvider";
 
 /** Selector de tema de la guía de estilo: aplica data-theme solo al contenido de la guía. */
 export function ThemePreview({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
-  const [theme, setTheme] = useState<ThemeKey>(ACTIVE_THEME);
+  const { site } = useSite();
+  const [theme, setTheme] = useState<ThemeKey>(site.theme);
 
   return (
     <div data-theme={theme} className="bg-bg text-fg transition-colors duration-300">

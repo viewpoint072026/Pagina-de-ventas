@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { LOCALES, LOCALE_TAGS } from "@/i18n/config";
 import { localizePath } from "@/i18n/routes";
-import { SITE } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 
 /** Páginas públicas en ambos idiomas con sus alternativas hreflang. Cada tarea agrega sus rutas (la 9 las revisa). */
 const PAGES = ["/"];
@@ -9,10 +9,10 @@ const PAGES = ["/"];
 export default function sitemap(): MetadataRoute.Sitemap {
   return PAGES.flatMap((path) =>
     LOCALES.map((lang) => ({
-      url: `${SITE.url}${localizePath(path, lang)}`,
+      url: `${SITE_URL}${localizePath(path, lang)}`,
       changeFrequency: "weekly" as const,
       priority: path === "/" ? 1 : 0.7,
-      alternates: { languages: Object.fromEntries(LOCALES.map((l) => [LOCALE_TAGS[l], `${SITE.url}${localizePath(path, l)}`])) },
+      alternates: { languages: Object.fromEntries(LOCALES.map((l) => [LOCALE_TAGS[l], `${SITE_URL}${localizePath(path, l)}`])) },
     })),
   );
 }

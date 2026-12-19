@@ -1,6 +1,6 @@
 import { INestApplication, ValidationPipe } from "@nestjs/common";
 import cookieParser from "cookie-parser";
-import { json, urlencoded } from "express";
+import express, { json, urlencoded } from "express";
 import helmet from "helmet";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { CONFIG, type AppConfig } from "./config";
@@ -11,8 +11,9 @@ export function configureApp(app: INestApplication) {
   const ex = app as NestExpressApplication;
   ex.set("trust proxy", 1);
   ex.disable("x-powered-by");
-  // Las fotos subidas (tarea 2) se muestran desde el dominio del sitio.
+  // Las fotos subidas se muestran desde el dominio del sitio.
   app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+  app.use("/media", express.static(cfg.storage.dir, { maxAge: "30d", immutable: true, index: false, dotfiles: "deny" }));
   app.use(cookieParser());
   app.use(json({ limit: "1mb" }));
   // PayU notifica la página de confirmación con un formulario URL-encoded.

@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { useI18n } from "@/i18n/I18nProvider";
 import { cx } from "@/lib/format";
-import { ACTIVE_THEME, THEME_CONFIG } from "@/lib/themes";
+import { THEME_CONFIG } from "@/lib/themes";
+import { useSite } from "../SiteProvider";
 import { BagIcon, CalendarIcon } from "../icons";
 
 /** Reservar y Ordenar en el orden del tema: la acción principal primero. */
 export function useMainActions() {
   const { t, href } = useI18n();
+  const { site } = useSite();
   const reserve = { key: "reserve", label: t.actions.reserve, href: href("/reservas"), Icon: CalendarIcon };
   const order = { key: "order", label: t.actions.order, href: href("/pedidos"), Icon: BagIcon };
-  return THEME_CONFIG[ACTIVE_THEME].primaryAction === "order" ? [order, reserve] : [reserve, order];
+  return THEME_CONFIG[site.theme].primaryAction === "order" ? [order, reserve] : [reserve, order];
 }
 
 /** Botones Reservar y Ordenar; el primero va resaltado. `onImage` adapta el secundario a fondos oscuros o fotos. */

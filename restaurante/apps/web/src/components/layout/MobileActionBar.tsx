@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useI18n } from "@/i18n/I18nProvider";
 import { cx } from "@/lib/format";
-import { SITE, telHref } from "@/lib/site";
+import { telHref } from "@/lib/site";
+import { useSite } from "../SiteProvider";
 import { PhoneIcon } from "../icons";
 import { useMainActions } from "./ActionButtons";
 
@@ -11,6 +12,7 @@ import { useMainActions } from "./ActionButtons";
 export function MobileActionBar() {
   const { t } = useI18n();
   const actions = useMainActions();
+  const { site } = useSite();
 
   return (
     <>
@@ -27,7 +29,7 @@ export function MobileActionBar() {
               {a.label}
             </Link>
           ))}
-          <a href={telHref(SITE.phone)} className="btn-ghost btn-sm w-12 shrink-0 px-0" aria-label={`${t.actions.call} ${SITE.phone}`}>
+          <a href={telHref(site.phone)} className="btn-ghost btn-sm w-12 shrink-0 px-0" aria-label={`${t.actions.call} ${site.phone}`}>
             <PhoneIcon className="h-5 w-5" />
           </a>
         </div>
