@@ -4,7 +4,7 @@ import { localizePath } from "@/i18n/routes";
 import { SITE_URL } from "@/lib/site";
 
 /** Páginas públicas en ambos idiomas con sus alternativas hreflang. Cada tarea agrega sus rutas (la 9 las revisa). */
-const PAGES = ["/", "/nosotros", "/galeria", "/resenas", "/sedes", "/contacto", "/preguntas-frecuentes", "/legal/terminos", "/legal/privacidad", "/legal/habeas-data"];
+const PAGES = ["/", "/reservas", "/nosotros", "/galeria", "/resenas", "/sedes", "/contacto", "/preguntas-frecuentes", "/legal/terminos", "/legal/privacidad", "/legal/habeas-data"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return PAGES.flatMap((path) =>

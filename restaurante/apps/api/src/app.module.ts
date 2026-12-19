@@ -9,6 +9,7 @@ import { MailModule } from "./mail/mail.service";
 import { RestaurantModule } from "./restaurant/restaurant.module";
 import { AdminModule } from "./admin/admin.module";
 import { ContentModule } from "./content/content.module";
+import { ReservationsModule } from "./reservations/reservations.module";
 
 @Global()
 @Module({ providers: [{ provide: CONFIG, useFactory: loadConfig }], exports: [CONFIG] })
@@ -27,6 +28,7 @@ class ConfigModule {}
     RestaurantModule,
     AdminModule,
     ContentModule,
+    ReservationsModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

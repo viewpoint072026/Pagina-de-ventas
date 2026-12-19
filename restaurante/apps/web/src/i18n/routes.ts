@@ -12,6 +12,7 @@ export const SEGMENTS_EN: Record<string, string> = {
   menu: "menu",
   plato: "dish",
   reservas: "reservations",
+  gestionar: "manage",
   pedidos: "order",
   eventos: "events",
   "eventos-privados": "private-events",

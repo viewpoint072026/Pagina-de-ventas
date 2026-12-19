@@ -8,6 +8,7 @@ import { PlusIcon, TrashIcon } from "@/components/icons";
 import { api, errorMessage } from "@/lib/api";
 import { cx, formatCop, formatDay } from "@/lib/format";
 import type { Shift, WeeklyHours } from "@/lib/hours";
+import { AreasEditor, type Area } from "../AreasEditor";
 
 type SpecialDay = { id: string; date: string; closed: boolean; open: string | null; close: string | null; note: string | null; noteEn: string | null };
 type Location = {
@@ -15,7 +16,7 @@ type Location = {
   latitude: number | null; longitude: number | null; phone: string | null; whatsapp: string | null; email: string | null;
   directions: string | null; directionsEn: string | null; parking: string | null; parkingEn: string | null;
   isMain: boolean; active: boolean; sortOrder: number; hours: WeeklyHours; specialDays: SpecialDay[];
-  areas: { id: string; name: string; capacity: number; maxPartySize: number; active: boolean }[];
+  areas: Area[];
   deliveryZones: { id: string; name: string; neighborhoods: string[]; fee: number; minOrder: number; freeFrom: number | null; etaMinutes: number; active: boolean }[];
 };
 
@@ -157,15 +158,7 @@ export default function AdminLocation() {
         <SpecialDays location={data} onChange={(specialDays) => setData({ ...data, specialDays })} />
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <Panel title="Zonas del salón" description="Capacidad por franja para las reservas. Se editan en la tarea 4 (reservas).">
-            {data.areas.length === 0 ? <p className="text-sm text-muted">Sin zonas.</p> : (
-              <ul className="divide-y divide-line text-sm">
-                {data.areas.map((a) => (
-                  <li key={a.id} className="flex justify-between py-2"><span>{a.name}</span><span className="text-muted">{a.capacity} personas · grupos hasta {a.maxPartySize}</span></li>
-                ))}
-              </ul>
-            )}
-          </Panel>
+          <AreasEditor locationId={data.id} areas={data.areas} onChange={(areas) => setData({ ...data, areas })} notify={toast.show} />
           <Panel title="Zonas de domicilio" description="Costo, pedido mínimo y tiempo. Se editan en la tarea 5 (pedidos).">
             {data.deliveryZones.length === 0 ? <p className="text-sm text-muted">Sin zonas de domicilio.</p> : (
               <ul className="divide-y divide-line text-sm">
