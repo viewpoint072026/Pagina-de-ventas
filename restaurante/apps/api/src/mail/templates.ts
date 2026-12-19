@@ -3,20 +3,23 @@
  * HTML sencillo con estilos en línea (compatible con Gmail y Outlook) más versión de texto plano.
  * Las tareas 4 a 6 agregan reservas, pedidos, eventos y tarjetas de regalo.
  */
+import { reservationTemplates, type ReservationTemplateVars } from "./reservation-templates";
+
 export type MailLocale = "es" | "en";
-type Base = { restaurant: string; webUrl: string; locale: MailLocale };
+export type MailBase = { restaurant: string; webUrl: string; locale: MailLocale };
+type Base = MailBase;
 
 export type TemplateVars = {
   welcome: Base & { name: string };
   passwordReset: Base & { name: string; url: string; minutes: number };
   passwordChanged: Base & { name: string; recoverUrl: string };
-};
+} & ReservationTemplateVars;
 export type TemplateName = keyof TemplateVars;
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** Colores de la identidad Casa Leña: carbón, crema y terracota. */
-function layout(v: Base, title: string, body: string) {
+export function layout(v: Base, title: string, body: string) {
   const footer = v.locale === "en" ? `This is an automatic email from ${esc(v.restaurant)}. Please do not reply.` : `Este es un correo automático de ${esc(v.restaurant)}. No respondas a esta dirección.`;
   return `<!doctype html><html lang="${v.locale}"><body style="margin:0;background:#f6f1e7;font-family:Helvetica,Arial,sans-serif;color:#1c1a17">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 12px">
@@ -26,8 +29,8 @@ function layout(v: Base, title: string, body: string) {
 <tr><td style="padding:18px 32px;border-top:1px solid #e6dccb;color:#6b655c;font-size:12px">${footer}</td></tr>
 </table></td></tr></table></body></html>`;
 }
-const p = (t: string) => `<p style="margin:0 0 14px;font-size:14px;line-height:1.6">${t}</p>`;
-const button = (url: string, label: string) =>
+export const p = (t: string) => `<p style="margin:0 0 14px;font-size:14px;line-height:1.6">${t}</p>`;
+export const button = (url: string, label: string) =>
   `<p style="margin:22px 0"><a href="${esc(url)}" style="background:#c4622d;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-size:14px;font-weight:600">${esc(label)}</a></p>`;
 
 type Rendered = { subject: string; html: string; text: string };
@@ -69,6 +72,7 @@ const templates: { [K in TemplateName]: (v: TemplateVars[K]) => Rendered } = {
           html: layout(v, "Tu contraseña cambió", p(`Hola, ${esc(v.name)}. La contraseña de tu cuenta se acaba de cambiar y cerramos las demás sesiones.`) + p(`Si no fuiste tú, recupera el acceso en ${esc(v.recoverUrl)}.`)),
           text: `Hola, ${v.name}. Tu contraseña cambió. Si no fuiste tú: ${v.recoverUrl}`,
         },
+  ...reservationTemplates,
 };
 
 export function renderTemplate<K extends TemplateName>(name: K, vars: TemplateVars[K]): Rendered {
