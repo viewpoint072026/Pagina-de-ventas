@@ -13,6 +13,7 @@
 | Idioma | Español por defecto, con botón para cambiar a inglés. |
 | Tecnología | La misma de la tienda del catálogo (rama `feat/tienda-inicial`). |
 | Referencias | Investigación propia (sección 3). |
+| Ubicación del código | Carpeta `restaurante/` en este repositorio, con su propio `apps/web` y `apps/api`, separada de la tienda. |
 
 ## 2. Tecnología y convenciones heredadas de la tienda
 
@@ -156,7 +157,7 @@ Cada tarea es un chat independiente. Las que están en el mismo nivel pueden ava
 | # | Tarea | Depende de | Entrega |
 | --- | --- | --- | --- |
 | 0 | Investigación y plan *(este documento)* | — | Este archivo |
-| 1 | **Base del proyecto y diseño** | 0 | Monorepo (copiando la estructura de la tienda), Docker, CI, sistema de temas (Casual, Gourmet, Rápida, Café), tokens de diseño, Header, Footer, barra móvil, botón de WhatsApp, botón ES/EN e infraestructura de idiomas. |
+| 1 | **Base del proyecto y diseño** | 0 | Monorepo en `restaurante/` (copiando la estructura de la tienda), Docker, CI, sistema de temas (Casual, Gourmet, Rápida, Café), tokens de diseño, Header, Footer, barra móvil, botón de WhatsApp, botón ES/EN e infraestructura de idiomas. |
 | 2 | **Modelo de datos, API base y panel** | 1 | Esquema Prisma completo (sedes, horarios, menú, modificadores, reservas, pedidos, eventos, reseñas, galería, cupones, usuarios), autenticación reutilizada, armazón del panel `/admin`, configuración del restaurante y seed bilingüe de demostración. |
 | 3 | **Menú digital** | 2 | Carta pública con filtros, búsqueda, página por plato, menú del día y de degustación, modo QR y administración del menú. |
 | 4 | **Reservas y lista de espera** | 2 | Formulario por pasos, motor de disponibilidad, correos, cancelación o cambio, lista de espera y calendario en el panel. |
