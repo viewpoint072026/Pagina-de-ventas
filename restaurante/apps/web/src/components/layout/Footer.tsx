@@ -5,6 +5,7 @@ import { localizePath } from "@/i18n/routes";
 import { formatShifts, groupHours } from "@/lib/hours";
 import { mainLocation, mapsHref, NAV_FOOTER, telHref, whatsappHref, type SiteData } from "@/lib/site";
 import { FacebookIcon, InstagramIcon, MailIcon, PhoneIcon, PinIcon, TiktokIcon, WhatsAppIcon } from "../icons";
+import { NewsletterForm } from "../content/NewsletterForm";
 import { Logo } from "./Logo";
 
 const SOCIAL_ICONS = { instagram: InstagramIcon, facebook: FacebookIcon, tiktok: TiktokIcon };
@@ -25,6 +26,11 @@ export function Footer({ lang, t, site }: { lang: Locale; t: Dictionary; site: S
         <div className="max-w-sm">
           <Logo name={site.name} logoUrl={site.logoUrl} href={href("/")} homeLabel={t.a11y.home} onInverse />
           <p className="mt-5 text-[15px] leading-relaxed text-inverse-muted">{t.footer.directOrder}</p>
+          <div className="mt-8">
+            <p className="font-semibold">{t.newsletter.title}</p>
+            <p className="mt-1 mb-3 text-sm text-inverse-muted">{t.newsletter.text}</p>
+            <NewsletterForm onInverse />
+          </div>
           {site.social.length > 0 && (
             <div className="mt-6">
               <p className="eyebrow mb-3 !text-inverse-muted">{t.footer.follow}</p>

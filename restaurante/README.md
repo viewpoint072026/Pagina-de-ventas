@@ -17,9 +17,10 @@ Es la misma tecnología de la tienda Cami y Nick, en un monorepo propio (npm wor
 | 2. Modelo de datos, API base y panel | ✅ |
 | 3. Menú digital | ✅ |
 | 4. Reservas y lista de espera | ✅ |
-| 5 a 10 | Pendientes (ver el plan) |
+| 7. Contenido de marca | ✅ |
+| 5, 6 y 8 a 10 | Pendientes (ver el plan) |
 
-Las secciones que todavía no existen (menú, reservas, pedidos, eventos…) muestran «Próximamente» para que la navegación funcione desde ya.
+Las secciones que todavía no existen (menú, reservas, pedidos, eventos, cuenta…) muestran «Próximamente» para que la navegación funcione desde ya.
 
 ## Puesta en marcha (desarrollo)
 
@@ -55,7 +56,7 @@ Los colores de las utilidades de Tailwind son **semánticos** (`bg-bg`, `text-fg
 | `rapida` | Comida rápida | Blanco, rojo y amarillo; Archivo en mayúsculas | Ordenar |
 | `cafe` | Cafeterías y panaderías | Crema clara y café; Fraunces; formas muy redondeadas | Ordenar |
 
-El tema sale del **tipo de restaurante** elegido en el panel (`/admin/configuracion`); `NEXT_PUBLIC_RESTAURANT_THEME` solo se usa si la API no responde. Además del color, cada tema define en `src/lib/themes.ts` qué botón va primero (Reservar u Ordenar) y el orden de las secciones del inicio, que usará la tarea 7. Contraste comprobado en los cuatro: texto ≥ 4.5:1 sobre su fondo.
+El tema sale del **tipo de restaurante** elegido en el panel (`/admin/configuracion`); `NEXT_PUBLIC_RESTAURANT_THEME` solo se usa si la API no responde. Además del color, cada tema define en `src/lib/themes.ts` qué botón va primero (Reservar u Ordenar) y el orden de las secciones del inicio (ver «Contenido de marca»). Contraste comprobado en los cuatro: texto ≥ 4.5:1 sobre su fondo.
 
 Componentes de la base:
 
@@ -123,7 +124,8 @@ Solo cuentas con rol ADMIN (la API también lo exige). El panel tiene su propia 
 - **Sedes y horarios**: datos de cada sede, horario con varios turnos por día, festivos y cierres, y zonas del salón para las reservas; zonas de domicilio en lectura (se editan en la tarea 5).
 - **Usuarios**.
 - **Menú** (tarea 3, ver abajo).
-- Pedidos, eventos, galería, reseñas y mensajes aparecen en el menú marcados con la tarea que los trae.
+- **Reseñas, galería, equipo, mensajes y boletín** (tarea 7, ver «Contenido de marca»).
+- Pedidos y eventos aparecen en el menú marcados con la tarea que los trae.
 
 El sitio lee la configuración de la API (`src/lib/site-server.ts`) y la guarda un minuto (ISR): los cambios del panel aparecen en máximo un minuto. Si la API no responde, usa los datos de demostración para no caerse.
 
@@ -153,6 +155,40 @@ La carta se regenera cada minuto (ISR); si la API no responde, la página muestr
 Editar un plato, categoría o degustación de demostración la vuelve real (deja de borrarse con `--remove-demo`).
 
 **Panel** (`/admin/menu`): lista de platos por categoría con búsqueda y botones rápidos (agotado hoy, ocultar, plato del mes); ficha del plato con foto (subida o URL), textos en los dos idiomas, etiquetas, alérgenos, horario, sedes y grupos de opciones con plantillas; categorías con orden; degustación; y **códigos QR** por mesa (sede, rango de mesas, idioma) para imprimir o descargar en SVG.
+
+## Contenido de marca (tarea 7)
+
+**Sitio**
+
+| Página | Qué tiene |
+| --- | --- |
+| Inicio (`/`) | Hero con Reservar/Ordenar, «Abierto ahora» y calificación; franja con dirección, horario de hoy y contacto; momentos del día; plato del mes; más pedidos; vistazo al menú; menú de degustación; reseñas destacadas; próximos eventos; galería; historia y equipo; «pide directo»; boletín; sede con mapa. **El orden y las secciones salen del tema** (`THEME_CONFIG.homeSections` en `src/lib/themes.ts`) y las que no tienen datos no se pintan. |
+| Nosotros (`/nosotros`, `/en/about`) | Historia, valores, equipo (del panel), proveedores locales, prensa y premios. |
+| Galería (`/galeria`) | Filtros por categoría y visor a pantalla completa (`<dialog>` nativo, teclado y deslizar). |
+| Reseñas (`/resenas`) | Promedio, reparto por estrellas con filtro, paginación (`?estrellas=5&pagina=2`), respuestas del restaurante, enlace a Google y formulario que entra **por moderar**. |
+| Sedes (`/sedes`) | Cada sede con horario de la semana (resalta hoy), fechas especiales, cómo llegar, parqueadero y mapa. |
+| Contacto (`/contacto`) | WhatsApp, teléfono, correo y dirección; formulario con asunto (`?asunto=eventos` lo preselecciona) y mapa. |
+| Preguntas frecuentes | Acordeón sin JavaScript y datos estructurados `FAQPage`. |
+| Legales | Términos, privacidad y Habeas Data (Ley 1581 de 2012) con razón social, NIT, dirección y correo del panel. Son **texto modelo**: mientras el sitio sea demo se avisa que un abogado debe revisarlos. |
+| Pie de página | Suscripción al boletín. |
+
+Mapas con **OpenStreetMap** embebido (sin llave de API; `frame-src` en la CSP). Formularios con casilla obligatoria de tratamiento de datos, campo trampa contra bots (la API responde «OK» y no guarda nada), límite de envíos por minuto y validación de origen.
+
+**API**
+
+| Ruta | Quién | Qué hace |
+| --- | --- | --- |
+| `GET /content/home?lang=` | Público | Plato del mes, más pedidos, vistazo al menú, degustación, reseñas destacadas con promedio, próximos eventos, galería y equipo, traducidos. |
+| `GET /content/team · gallery?lang=` | Público | Equipo y galería activos. |
+| `GET /content/reviews?page=&rating=` | Público | Reseñas aprobadas (12 por página) con promedio y reparto. |
+| `POST /content/reviews · contact · newsletter` | Público | Reseña (queda por moderar), mensaje de contacto (avisa por correo al restaurante) y suscripción (idempotente, correo de bienvenida). |
+| `GET /admin/reviews?status=`, `PATCH · DELETE /admin/reviews/:id` | Admin | Moderar: aprobar, rechazar, destacar en el inicio y responder. |
+| `GET · POST /admin/gallery`, `PUT /admin/gallery/order`, `PATCH · DELETE /admin/gallery/:id` | Admin | Galería con orden y visibilidad. |
+| `GET · POST /admin/team`, `PUT /admin/team/order`, `PATCH · DELETE /admin/team/:id` | Admin | Equipo. |
+| `GET /admin/messages?filter=`, `PATCH · DELETE /admin/messages/:id` | Admin | Mensajes de contacto (por atender / atendidos). |
+| `GET /admin/newsletter`, `GET /admin/newsletter.csv`, `DELETE /admin/newsletter/:id` | Admin | Suscriptores y exportación CSV. |
+
+**Panel:** Reseñas, Galería (subir fotos, texto alternativo bilingüe, orden), Equipo, y Mensajes y boletín (exportar CSV).
 
 ## Idiomas (ES / EN)
 
