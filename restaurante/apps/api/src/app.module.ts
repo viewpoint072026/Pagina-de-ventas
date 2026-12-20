@@ -9,6 +9,7 @@ import { MailModule } from "./mail/mail.service";
 import { RestaurantModule } from "./restaurant/restaurant.module";
 import { AdminModule } from "./admin/admin.module";
 import { ReservationsModule } from "./reservations/reservations.module";
+import { MenuModule } from "./menu/menu.module";
 import { PaymentsModule } from "./payments/payments.module";
 import { EventsModule } from "./events/events.module";
 import { GiftCardsModule } from "./gift-cards/gift-cards.module";
@@ -30,6 +31,7 @@ class ConfigModule {}
     RestaurantModule,
     AdminModule,
     ReservationsModule,
+    MenuModule,
     PaymentsModule,
     EventsModule,
     GiftCardsModule,
