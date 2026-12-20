@@ -25,7 +25,7 @@ const NAV: { title: string; items: NavItem[] }[] = [
   {
     title: "Contenido",
     items: [
-      { href: "/admin/menu", label: "Menú", icon: BookIcon, task: 3 },
+      { href: "/admin/menu", label: "Menú", icon: BookIcon },
       { href: "/admin/eventos", label: "Eventos", icon: TicketIcon, task: 6 },
       { href: "/admin/resenas", label: "Reseñas", icon: StarIcon },
       { href: "/admin/galeria", label: "Galería", icon: ImageIcon },

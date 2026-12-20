@@ -238,7 +238,7 @@ function Popular({ t, home, href }: Ctx) {
         </div>
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
           {home.popular.map((d) => (
-            <DishCard key={d.slug} dish={d} t={t} href={href("/menu")} />
+            <DishCard key={d.slug} dish={d} t={t} href={href(`/plato/${d.slug}`)} />
           ))}
         </div>
       </div>
@@ -258,7 +258,7 @@ function MenuPreview({ t, home, href }: Ctx) {
               <h3 className="h-display border-b-2 border-fg pb-2 text-2xl">{c.name}</h3>
               <div>
                 {c.dishes.map((d) => (
-                  <DishCard key={d.slug} dish={d} t={t} href={href("/menu")} compact />
+                  <DishCard key={d.slug} dish={d} t={t} href={href(`/plato/${d.slug}`)} compact />
                 ))}
               </div>
             </div>

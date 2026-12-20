@@ -10,6 +10,7 @@ import { DEFAULT_LOCALE, type Locale } from "./config.ts";
  */
 export const SEGMENTS_EN: Record<string, string> = {
   menu: "menu",
+  mesa: "table",
   plato: "dish",
   reservas: "reservations",
   gestionar: "manage",

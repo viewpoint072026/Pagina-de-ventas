@@ -15,9 +15,10 @@ Es la misma tecnología de la tienda Cami y Nick, en un monorepo propio (npm wor
 | --- | --- |
 | 1. Base del proyecto y diseño | ✅ |
 | 2. Modelo de datos, API base y panel | ✅ |
+| 3. Menú digital | ✅ |
 | 4. Reservas y lista de espera | ✅ |
 | 7. Contenido de marca | ✅ |
-| 3, 5, 6 y 8 a 10 | Pendientes (ver el plan) |
+| 5, 6 y 8 a 10 | Pendientes (ver el plan) |
 
 Las secciones que todavía no existen (menú, reservas, pedidos, eventos, cuenta…) muestran «Próximamente» para que la navegación funcione desde ya.
 
@@ -122,10 +123,38 @@ Solo cuentas con rol ADMIN (la API también lo exige). El panel tiene su propia 
 - **Reservas**: agenda del día, ocupación, calendario y lista de espera (ver «Reservas»).
 - **Sedes y horarios**: datos de cada sede, horario con varios turnos por día, festivos y cierres, y zonas del salón para las reservas; zonas de domicilio en lectura (se editan en la tarea 5).
 - **Usuarios**.
-- **Reseñas, galería, equipo, mensajes y boletín** (tarea 7).
-- Menú, pedidos y eventos aparecen en el menú marcados con la tarea que los trae.
+- **Menú** (tarea 3, ver abajo).
+- **Reseñas, galería, equipo, mensajes y boletín** (tarea 7, ver «Contenido de marca»).
+- Pedidos y eventos aparecen en el menú marcados con la tarea que los trae.
 
 El sitio lee la configuración de la API (`src/lib/site-server.ts`) y la guarda un minuto (ISR): los cambios del panel aparecen en máximo un minuto. Si la API no responde, usa los datos de demostración para no caerse.
+
+## Menú digital (tarea 3)
+
+**Sitio**
+
+| Página | Ruta (ES · EN) | Qué tiene |
+| --- | --- | --- |
+| Carta | `/menu` · `/en/menu` | Plato del mes, «Los más pedidos» (corazón en la carta), carta por categorías con barra fija que sigue el scroll, búsqueda sin tildes, horario (todo el día, café, almuerzo, cena; un punto verde marca el actual), filtros por dieta y «sin alérgenos», selector de sede con su precio y disponibilidad, menú de degustación con maridaje. `?sede=` y `?horario=` se guardan en la URL para compartir la carta filtrada. Datos estructurados `Menu` → `MenuSection` → `MenuItem`. |
+| Plato | `/plato/:slug` · `/en/dish/:slug` | Página propia por plato (SEO): foto, precio (o «desde» si cambia por sede), etiquetas, horario, sedes, alérgenos, calorías, opciones con su valor extra, botones Ordenar y Reservar, y platos relacionados. Datos estructurados `MenuItem` con `offers` y `suitableForDiet`. Está en el sitemap con `hreflang`. |
+| Menú QR | `/menu/mesa?sede=chapinero&mesa=12` · `/en/menu/table…` | Lo que imprime la mesa: abre en el horario actual, solo con lo que se vende en esa sede. No se indexa. |
+
+La carta se regenera cada minuto (ISR); si la API no responde, la página muestra un aviso con WhatsApp y teléfono en lugar de caerse. Los horarios de la carta (hora de Bogotá) están en `apps/api/src/menu/services.ts`: café 5:00–11:30, almuerzo 11:30–17:00 y cena 17:00–5:00. Una categoría o plato sin horario se sirve todo el día; un plato sin horario hereda el de su categoría.
+
+**API**
+
+| Ruta | Quién | Qué hace |
+| --- | --- | --- |
+| `GET /menu?lang=` | Público | Carta completa traducida: categorías activas con sus platos, más pedidos, plato del mes, degustación, sedes y horario actual. |
+| `GET /menu/dishes/:slug?lang=` · `GET /menu/slugs` | Público | Ficha del plato con opciones, sedes y relacionados · slugs para el sitemap. |
+| `GET · POST /admin/menu/categories`, `PATCH · DELETE /admin/menu/categories/:id`, `PUT /admin/menu/categories/order` | Admin | Categorías. Solo se borra una categoría vacía. |
+| `GET · POST /admin/menu/dishes`, `GET · PUT · DELETE /admin/menu/dishes/:id` | Admin | Platos con opciones (mínimo, máximo y por defecto validados) y sedes con precio propio. Un plato vegano no puede declarar lácteos, huevo, pescado ni mariscos. |
+| `PATCH /admin/menu/dishes/:id/status` | Admin | Visible, plato del mes (solo uno a la vez) y «agotado hoy» (vence a las 5:00 del día siguiente). |
+| `GET · POST /admin/menu/tasting`, `PUT · DELETE /admin/menu/tasting/:id` | Admin | Menús de degustación y sus tiempos. |
+
+Editar un plato, categoría o degustación de demostración la vuelve real (deja de borrarse con `--remove-demo`).
+
+**Panel** (`/admin/menu`): lista de platos por categoría con búsqueda y botones rápidos (agotado hoy, ocultar, plato del mes); ficha del plato con foto (subida o URL), textos en los dos idiomas, etiquetas, alérgenos, horario, sedes y grupos de opciones con plantillas; categorías con orden; degustación; y **códigos QR** por mesa (sede, rango de mesas, idioma) para imprimir o descargar en SVG.
 
 ## Contenido de marca (tarea 7)
 

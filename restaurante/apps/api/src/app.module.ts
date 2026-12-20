@@ -10,6 +10,7 @@ import { RestaurantModule } from "./restaurant/restaurant.module";
 import { AdminModule } from "./admin/admin.module";
 import { ContentModule } from "./content/content.module";
 import { ReservationsModule } from "./reservations/reservations.module";
+import { MenuModule } from "./menu/menu.module";
 
 @Global()
 @Module({ providers: [{ provide: CONFIG, useFactory: loadConfig }], exports: [CONFIG] })
@@ -29,6 +30,7 @@ class ConfigModule {}
     AdminModule,
     ContentModule,
     ReservationsModule,
+    MenuModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
