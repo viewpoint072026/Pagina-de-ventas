@@ -17,7 +17,8 @@ Es la misma tecnología de la tienda Cami y Nick, en un monorepo propio (npm wor
 | 2. Modelo de datos, API base y panel | ✅ |
 | 3. Menú digital | ✅ |
 | 4. Reservas y lista de espera | ✅ |
-| 5 a 10 | Pendientes (ver el plan) |
+| 6. Eventos, eventos privados y tarjetas de regalo | ✅ |
+| 5 y 7 a 10 | Pendientes (ver el plan) |
 
 Las secciones que todavía no existen (menú, reservas, pedidos, eventos…) muestran «Próximamente» para que la navegación funcione desde ya.
 
@@ -112,6 +113,41 @@ Convenciones: precios en COP como enteros; textos traducibles con el campo en es
 
 **Panel** `/admin/reservas`: selector de sede y fecha, buscador, totales del día, agenda con llamada y WhatsApp a un toque y botones de estado, mover o cancelar (con o sin correo), ocupación por franja y zona, calendario del mes con la carga de cada día, lista de espera con «Hay cupo», y formularios para reservas por teléfono y para la lista de espera. Se actualiza solo cada minuto. Las zonas del salón se editan en cada sede (`/admin/sedes/…`).
 
+## Eventos, eventos privados y tarjetas de regalo (tarea 6)
+
+**Sitio**
+
+- `/eventos` (`/en/events`): agenda con filtro por mes, evento destacado, cupos que quedan («¡Quedan 3 cupos!», «Agotado») y llamados a eventos privados y tarjetas de regalo.
+- `/eventos/<enlace>`: ficha con foto, fecha, sede, valor y cupos, «Agregar a mi calendario» y datos estructurados `Event` para Google. El formulario de inscripción pide nombre, correo, celular y cupos (máximo 10). Si el evento es gratis queda confirmado al instante; si tiene valor se paga en línea (Wompi, Mercado Pago o PayU) o se aparta el cupo para **pagar en el restaurante** (hasta un tope). Sin pasarelas ni pago en el restaurante, ofrece WhatsApp.
+- `/eventos/inscripcion?codigo=…&token=…`: a donde vuelve la pasarela y el enlace del correo. Muestra el estado (se actualiza solo mientras el pago está pendiente) y permite cancelar las inscripciones gratis o con pago en el restaurante.
+- `/eventos-privados` (`/en/private-events`): qué ofrecemos y formulario de cotización (tipo, fecha con 2 días de anticipación, invitados desde 8, sede, presupuesto y mensaje). Le llega un correo al cliente y otro al correo del restaurante.
+- `/tarjetas-regalo` (`/en/gift-cards`): montos sugeridos u otro monto ($ 30.000 a $ 2.000.000), dedicatoria, correo de quien recibe (opcional) y fecha de envío programada, con vista previa en vivo de la tarjeta; pago en línea. Abajo, **consulta de saldo** con el código (`CL-XXXX-XXXX-XXXX`). La demo trae la tarjeta `CL-CASA-LENA-2027`.
+- `/tarjetas-regalo/resultado`: estado de la compra al volver de la pasarela.
+
+**Reglas**
+
+- **Cupos sin sobreventa:** al inscribir se bloquea la fila del evento (`SELECT … FOR UPDATE`), así que dos personas no se quedan con el último cupo. Un pago en línea aparta los cupos 30 minutos (`PAYMENT_HOLD_MINUTES`); si no se confirma, se liberan solos.
+- **Pagos:** los adaptadores de la tienda (Wompi, Mercado Pago, PayU) viven ahora en `apps/api/src/payments` y cobran un `Charge` genérico. Cada módulo registra el prefijo de sus referencias (`EV-` eventos, `GC-` tarjetas; la tarea 5 agrega los pedidos) y `POST /payments/webhooks/:pasarela` valida la firma y el monto antes de entregar la notificación. Ninguna pasarela simula pagos: sin credenciales no se ofrece.
+- **Enlaces privados sin cuenta:** el token de inscripciones y compras es un HMAC del código con `JWT_ACCESS_SECRET`; no se guarda y se puede volver a generar para los correos.
+- **Tarjetas de regalo:** vigencia de un año desde la activación (la SIC exige mínimo un año, Circular Única numeral 2.18.3.2), se usan en varias visitas hasta agotar el saldo, el código tiene ≈60 bits y la consulta de saldo está limitada a 8 por minuto. Los envíos programados se revisan cada 10 minutos. `GiftCardsService.redeem` queda listo para que el checkout de pedidos (tarea 5) descuente saldo.
+- Si en la configuración se apagan los eventos o las tarjetas de regalo, sus páginas y rutas responden 404.
+
+| Ruta | Quién | Qué hace |
+| --- | --- | --- |
+| `GET /events?lang=`, `GET /events/:slug?lang=` | Público | Agenda (eventos publicados o cancelados que no han terminado) y ficha con cupos y medios de pago. |
+| `POST /events/:slug/registrations` | Público (sesión opcional) | Inscribe; responde el código, el token y la acción de pago (redirigir, formulario de PayU o nada). 409 si no hay cupo. |
+| `GET /event-registrations/:code?token=&tx=`, `POST /event-registrations/:code/cancel?token=` | Código + token | Estado (consulta la pasarela con el id de la transacción al volver) y cancelación. |
+| `POST /private-events` | Público | Solicitud de evento privado. |
+| `GET /gift-cards/options`, `POST /gift-cards`, `GET /gift-cards/purchases/:id?token=`, `GET /gift-cards/balance?code=` | Público | Montos y pasarelas, compra, estado de la compra y saldo. |
+| `POST /payments/webhooks/wompi · mercadopago · payu` | Pasarelas | Notificaciones firmadas. |
+| `GET · POST /admin/events`, `GET · PUT · DELETE /admin/events/:id`, `PATCH /admin/event-registrations/:id` | Admin | Eventos e inscripciones: marcar pagado, confirmar o cancelar (con correo). Cancelar un evento avisa a todos los inscritos; un evento con inscripciones no se borra. |
+| `GET /admin/private-events`, `PATCH /admin/private-events/:id` | Admin | Solicitudes con estado y notas internas. |
+| `GET · POST /admin/gift-cards`, `GET /admin/gift-cards/:id`, `POST /admin/gift-cards/:id/redeem · cancel · resend` | Admin | Tarjetas, venta en el restaurante (activa al instante), consumos, anulación y reenvío. |
+
+**Panel:** `/admin/eventos` (próximos, pasados y todos, con cupos y recaudo), `/admin/eventos/<id>` (edición bilingüe, foto, fecha, cupos, valor, sede y estado; inscripciones con acciones y descarga en CSV), `/admin/eventos-privados` (solicitudes por estado, WhatsApp a un toque y notas) y `/admin/tarjetas-regalo` (indicadores, búsqueda, venta en el restaurante y detalle con consumos y movimientos).
+
+**Correos** en el idioma del cliente (`apps/api/src/mail/event-templates.ts`): inscripción confirmada, inscripción cancelada, evento cancelado (con aviso de reembolso si pagó), solicitud de evento privado recibida y aviso interno, tarjeta de regalo para quien la recibe y comprobante para quien la compra.
+
 ## Panel `/admin`
 
 Solo cuentas con rol ADMIN (la API también lo exige). El panel tiene su propia raíz, en español y con la paleta Casa Leña.
@@ -123,7 +159,8 @@ Solo cuentas con rol ADMIN (la API también lo exige). El panel tiene su propia 
 - **Sedes y horarios**: datos de cada sede, horario con varios turnos por día, festivos y cierres, y zonas del salón para las reservas; zonas de domicilio en lectura (se editan en la tarea 5).
 - **Usuarios**.
 - **Menú** (tarea 3, ver abajo).
-- Pedidos, eventos, galería, reseñas y mensajes aparecen en el menú marcados con la tarea que los trae.
+- **Eventos** y **Tarjetas de regalo** (ver la tarea 6).
+- Pedidos, galería, reseñas y mensajes aparecen en el menú marcados con la tarea que los trae.
 
 El sitio lee la configuración de la API (`src/lib/site-server.ts`) y la guarda un minuto (ISR): los cambios del panel aparecen en máximo un minuto. Si la API no responde, usa los datos de demostración para no caerse.
 

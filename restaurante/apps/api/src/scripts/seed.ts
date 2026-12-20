@@ -118,8 +118,10 @@ export async function seed(client: PrismaClient = prisma, opts: { quiet?: boolea
   // Eventos (fechas relativas a hoy; se conservan si ya existen).
   for (const e of EVENTS) {
     if (await client.event.findUnique({ where: { slug: e.slug } })) continue;
-    const { inDays, at: time, hours, ...data } = e;
-    const startsAt = at(bogotaDate(now, inDays), time);
+    const { inDays, weekday, at: time, hours, ...data } = e;
+    let offset = inDays;
+    while (weekday !== undefined && new Date(`${bogotaDate(now, offset)}T12:00:00Z`).getUTCDay() !== weekday) offset++;
+    const startsAt = at(bogotaDate(now, offset), time);
     await client.event.create({
       data: { ...data, locationId: locationIds.get("chapinero"), startsAt, endsAt: new Date(startsAt.getTime() + hours * 3_600_000), isDemo: true },
     });
@@ -147,6 +149,21 @@ export async function seed(client: PrismaClient = prisma, opts: { quiet?: boolea
   }
   if ((await client.galleryImage.count({ where: { isDemo: true } })) === 0) {
     await client.galleryImage.createMany({ data: GALLERY.map((g, i) => ({ ...g, sortOrder: i, isDemo: true })) });
+  }
+  // Una tarjeta de regalo activa para probar la consulta de saldo (código CL-CASA-LENA-2027).
+  if (!(await client.giftCard.findUnique({ where: { code: "CL-CASA-LENA-2027" } }))) {
+    const paidAt = new Date(now.getTime() - 20 * 86_400_000);
+    await client.giftCard.create({
+      data: {
+        code: "CL-CASA-LENA-2027", initialAmount: 150_000, balance: 92_000, status: "ACTIVE", paidAt, expiresAt: new Date(paidAt.getTime() + 365 * 86_400_000),
+        purchaserName: "Camila Duarte", purchaserEmail: "camila@example.com", recipientName: "Sofía Duarte", recipientEmail: "sofia@example.com",
+        message: "¡Feliz cumpleaños! Para que disfrutes el menú de degustación.", deliveredAt: paidAt, issuedByAdmin: true, isDemo: true,
+        transactions: { create: [
+          { amount: 150_000, balance: 150_000, note: "Vendida en el restaurante", createdAt: paidAt },
+          { amount: -58_000, balance: 92_000, note: "Consumo en el restaurante · mesa 12", createdAt: new Date(paidAt.getTime() + 6 * 86_400_000) },
+        ] },
+      },
+    });
   }
   for (const c of COUPONS) await client.coupon.upsert({ where: { code: c.code }, create: { ...c, isDemo: true }, update: {} });
 
@@ -280,6 +297,7 @@ export async function removeDemo(client: PrismaClient = prisma) {
     client.galleryImage.deleteMany({ where: { isDemo: true } }),
     client.teamMember.deleteMany({ where: { isDemo: true } }),
     client.coupon.deleteMany({ where: { isDemo: true } }),
+    client.giftCard.deleteMany({ where: { isDemo: true } }),
     client.event.deleteMany({ where: { isDemo: true, registrations: { none: {} } } }),
     client.tastingMenu.deleteMany({ where: { isDemo: true } }),
     client.dish.deleteMany({ where: { isDemo: true } }),

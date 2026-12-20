@@ -5,7 +5,7 @@ import { getDishSlugs } from "@/lib/menu-server";
 import { SITE_URL } from "@/lib/site";
 
 /** Páginas públicas en ambos idiomas con sus alternativas hreflang. Cada tarea agrega sus rutas (la 9 las revisa). */
-const PAGES = ["/", "/menu", "/reservas"];
+const PAGES = ["/", "/menu", "/reservas", "/eventos", "/eventos-privados", "/tarjetas-regalo"];
 
 /** El sitemap se regenera cada hora para incluir los platos nuevos. */
 export const revalidate = 3600;
