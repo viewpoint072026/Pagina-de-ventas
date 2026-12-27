@@ -351,7 +351,7 @@ function Events({ t, home, href, lang, site }: Ctx) {
         </div>
         <div className="mt-10 grid gap-6 md:grid-cols-3 lg:mt-14">
           {home.events.map((e) => (
-            <Link key={e.slug} href={href("/eventos")} className="group card overflow-hidden">
+            <Link key={e.slug} href={href(`/eventos/${e.slug}`)} className="group card overflow-hidden">
               <div className="relative aspect-[16/10] overflow-hidden bg-surface-2">
                 {e.image && <Image src={e.image} alt="" fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />}
                 <span className="absolute top-3 left-3 rounded-btn bg-bg/95 px-3 py-1.5 text-center text-xs font-semibold text-fg">

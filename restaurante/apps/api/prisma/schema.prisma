@@ -185,6 +185,7 @@ model Location {
   waitlist      WaitlistEntry[]
   orders        Order[]
   events        Event[]
+  privateEvents PrivateEventRequest[]
   dishes        DishLocation[]
 }
 
@@ -671,6 +672,12 @@ model EventRegistration {
   status           RegistrationStatus @default(PENDING_PAYMENT)
   paymentMethod    PaymentMethod?
   paymentReference String?            @unique
+  /// Id de la transacción en la pasarela (para consultar el estado al volver del pago).
+  providerTransactionId String?
+  /// Los cupos con pago en línea se apartan hasta esta hora; después se liberan.
+  holdUntil        DateTime?
+  paidAt           DateTime?
+  cancelledAt      DateTime?
   locale           String             @default("es")
   createdAt        DateTime           @default(now())
 
@@ -688,6 +695,7 @@ enum PrivateEventStatus {
 model PrivateEventRequest {
   id         String             @id @default(uuid()) @db.Uuid
   locationId String?            @db.Uuid
+  location   Location?          @relation(fields: [locationId], references: [id], onDelete: SetNull)
   name       String
   email      String
   phone      String
@@ -698,7 +706,12 @@ model PrivateEventRequest {
   budget     Int?
   message    String?
   status     PrivateEventStatus @default(NEW)
+  /// Notas internas del equipo (no las ve el cliente).
+  notes      String?
+  locale     String             @default("es")
   createdAt  DateTime           @default(now())
+
+  @@index([status, createdAt])
 }
 
 // ------------------------------------------------------------------ marca y comunidad
@@ -815,9 +828,37 @@ model GiftCard {
   status           GiftCardStatus @default(PENDING_PAYMENT)
   paymentMethod    PaymentMethod?
   paymentReference String?        @unique
+  providerTransactionId String?
+  /// Fecha de envío al destinatario (null = al pagar).
+  sendAt           DateTime?
+  deliveredAt      DateTime?
+  paidAt           DateTime?
+  /// Mínimo un año desde la activación (Circular Única de la SIC, numeral 2.18.3.2).
   expiresAt        DateTime?
+  locale           String         @default("es")
+  /// Vendida en el restaurante y registrada desde el panel.
+  issuedByAdmin    Boolean        @default(false)
   isDemo           Boolean        @default(false)
   createdAt        DateTime       @default(now())
+
+  transactions GiftCardTransaction[]
+
+  @@index([status, createdAt])
+}
+
+/// Movimientos del saldo: activación, consumos en el restaurante y ajustes.
+model GiftCardTransaction {
+  id         String   @id @default(uuid()) @db.Uuid
+  giftCardId String   @db.Uuid
+  giftCard   GiftCard @relation(fields: [giftCardId], references: [id], onDelete: Cascade)
+  /// Positivo = carga, negativo = consumo.
+  amount     Int
+  balance    Int
+  note       String?
+  actorId    String?  @db.Uuid
+  createdAt  DateTime @default(now())
+
+  @@index([giftCardId, createdAt])
 }
 
 // ------------------------------------------------------------------ contacto
