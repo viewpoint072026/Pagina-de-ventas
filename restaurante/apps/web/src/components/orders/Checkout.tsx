@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useAuth } from "@/components/AuthProvider";
 import { ConsentCheck, FormError, FormField, PaymentPicker } from "@/components/events/ui";
 import { WhatsAppIcon } from "@/components/icons";
 import { useSite } from "@/components/SiteProvider";
 import { fill } from "@/i18n/dictionaries";
 import { useI18n } from "@/i18n/I18nProvider";
+import { coverage, MAX_ADDRESSES, type Address } from "@/lib/account";
 import { api, ApiError, errorMessage } from "@/lib/api";
 import { runPaymentAction, type PaymentAction, type PaymentMethod } from "@/lib/events";
 import { cx, formatCop } from "@/lib/format";
@@ -40,6 +42,9 @@ export function Checkout({ options }: { options: OrderOptions }) {
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const key = useRef<string | null>(null);
+  const { user, loading: authLoading } = useAuth();
+  const [addresses, setAddresses] = useState<Address[] | null>(null);
+  const [saveAddress, setSaveAddress] = useState(false);
 
   useEffect(() => {
     if (ready) fit(options);
@@ -48,6 +53,35 @@ export function Checkout({ options }: { options: OrderOptions }) {
   const location = options.locations.find((l) => l.slug === cart.location) ?? options.locations[0];
   const delivery = cart.type === "DELIVERY";
   const zone = delivery ? location.zones.find((z) => z.id === cart.zoneId) : undefined;
+
+  // Con la sesión abierta, los datos y las direcciones de la cuenta ya vienen puestos (sin pisar lo escrito).
+  useEffect(() => {
+    if (!user) return setAddresses(null);
+    setForm((f) => ({ ...f, name: f.name || `${user.firstName} ${user.lastName}`, email: f.email || user.email, phone: f.phone || (user.phone ?? "") }));
+    let alive = true;
+    api<Address[]>("/me/addresses").then((a) => alive && setAddresses(a)).catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [user]);
+
+  const applyAddress = useCallback((a: Address, at: NonNullable<ReturnType<typeof coverage>>) => {
+    update({ type: "DELIVERY", ...at });
+    setForm((f) => ({ ...f, name: a.fullName, phone: a.phone, line1: a.line1, line2: a.line2 ?? "", notes: a.notes ?? "" }));
+  }, [update]);
+
+  // Propone una sola vez la dirección guardada que sirve para la sede (y el barrio, si ya se eligió).
+  const suggested = useRef(false);
+  useEffect(() => {
+    if (!ready || !addresses || !cart.location || suggested.current) return;
+    suggested.current = true;
+    if (cart.type !== "DELIVERY" || form.line1) return;
+    const here = options.locations.filter((l) => l.slug === cart.location);
+    for (const a of addresses) {
+      const at = coverage(a, here);
+      if (at && (!cart.neighborhood || at.neighborhood === cart.neighborhood)) return applyAddress(a, at);
+    }
+  }, [ready, addresses, cart.location, cart.type, cart.neighborhood, form.line1, options.locations, applyAddress]);
 
   // Horas disponibles: cambian con la sede, el tipo de pedido y la zona.
   useEffect(() => {
@@ -135,6 +169,11 @@ export function Checkout({ options }: { options: OrderOptions }) {
       });
       const url = `${href("/pedidos/seguimiento")}?pedido=${encodeURIComponent(r.number)}&token=${encodeURIComponent(r.token)}`;
       setLeaving(true);
+      if (delivery && canSave && saveAddress) {
+        // El pedido ya está hecho: si la dirección no se guarda, no pasa nada.
+        const department = site.locations.find((l) => l.slug === location.slug)?.department ?? location.city;
+        await api("/me/addresses", { method: "POST", json: { label: addresses?.length ? form.line1.slice(0, 40) : t.account.checkout.defaultLabel, fullName: form.name, phone: form.phone, line1: form.line1, line2: form.line2, neighborhood: cart.neighborhood, city: location.city, department, notes: form.notes } }).catch(() => {});
+      }
       clear();
       if (r.action.type === "none") return router.replace(url);
       // Si la persona vuelve atrás desde la pasarela, llega a su pedido (y puede reintentar el pago).
@@ -149,11 +188,20 @@ export function Checkout({ options }: { options: OrderOptions }) {
     }
   };
 
+  const same = (x: string | null, y: string) => (x ?? "").trim().toLowerCase() === y.trim().toLowerCase();
+  const picked = addresses?.find((a) => same(a.line1, form.line1) && same(a.line2, form.line2) && a.city === location.city && same(a.neighborhood, cart.neighborhood ?? ""));
+  const canSave = Boolean(user && addresses && addresses.length < MAX_ADDRESSES && form.line1.trim() && cart.neighborhood && !picked);
+
   const tipChoices = [0, ...new Set([5, options.suggestedTipPercent].filter((n) => n > 0))].sort((a, b) => a - b);
 
   return (
     <form onSubmit={submit} className="container-x grid gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12 lg:py-12">
       <div className="space-y-8">
+        {!user && !authLoading && (
+          <p className="rounded-card bg-surface-2/60 px-4 py-3 text-sm">
+            <Link href={`${href("/ingresar")}?next=${encodeURIComponent(href("/pedidos/pagar"))}`} className="font-semibold underline underline-offset-2">{t.account.checkout.signIn}</Link> {t.account.checkout.signInText}
+          </p>
+        )}
         <Step n={1} title={delivery ? o.whereDelivery : o.wherePickup}>
           <div className="flex gap-1 rounded-btn bg-surface-2 p-1" role="group" aria-label={o.how}>
             {(["DELIVERY", "PICKUP"] as OrderType[]).map((x) => (
@@ -173,6 +221,26 @@ export function Checkout({ options }: { options: OrderOptions }) {
           )}
           {delivery ? (
             <>
+              {addresses && addresses.length > 0 && (
+                <FormField label={t.account.checkout.saved}>
+                  {(id) => (
+                    <select
+                      id={id}
+                      className="field"
+                      value={picked?.id ?? ""}
+                      onChange={(e) => {
+                        const a = addresses.find((x) => x.id === e.target.value);
+                        const at = a && coverage(a, options.locations, cart.location);
+                        if (a && at) applyAddress(a, at);
+                        else if (!a) setForm({ ...form, line1: "", line2: "", notes: "" });
+                      }}
+                    >
+                      <option value="">{t.account.checkout.other}</option>
+                      {addresses.map((a) => <option key={a.id} value={a.id} disabled={!coverage(a, options.locations)}>{a.label} · {a.line1}{a.neighborhood ? `, ${a.neighborhood}` : ""}</option>)}
+                    </select>
+                  )}
+                </FormField>
+              )}
               <FormField label={o.neighborhood} hint={zone ? `${zone.name} · ${fill(o.eta, { n: String(zone.etaMinutes) })}` : o.neighborhoodHint}>
                 {(id, by) => (
                   <select
@@ -199,6 +267,11 @@ export function Checkout({ options }: { options: OrderOptions }) {
                 <FormField label={o.address}>{(id) => <input id={id} required minLength={5} maxLength={160} autoComplete="address-line1" placeholder={o.addressPlaceholder} className="field" value={form.line1} onChange={set("line1")} />}</FormField>
                 <FormField label={o.address2}>{(id) => <input id={id} maxLength={120} autoComplete="address-line2" placeholder={o.address2Placeholder} className="field" value={form.line2} onChange={set("line2")} />}</FormField>
               </div>
+              {canSave && (
+                <label className="flex items-start gap-3 text-sm">
+                  <input type="checkbox" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-primary)]" /> {t.account.checkout.save}
+                </label>
+              )}
             </>
           ) : (
             <p className="rounded-card bg-surface-2/60 px-4 py-3 text-sm">{location.address}{location.neighborhood ? `, ${location.neighborhood}` : ""} · {location.city}</p>

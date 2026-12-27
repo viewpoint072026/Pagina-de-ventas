@@ -12,7 +12,7 @@ import { telHref, whatsappHref } from "@/lib/site";
 import { partyLabel, TimePicker, WhenPicker, type Selection } from "./pickers";
 
 type Creds = { code: string; token: string };
-const STATUS_TONE: Record<ReservationView["status"], string> = {
+export const STATUS_TONE: Record<ReservationView["status"], string> = {
   PENDING: "bg-oro/20 text-fg",
   CONFIRMED: "bg-ok/12 text-ok",
   SEATED: "bg-ok/12 text-ok",
@@ -29,11 +29,6 @@ export function ManageReservation() {
   const [creds, setCreds] = useState<Creds | null | undefined>(undefined);
   const [res, setRes] = useState<ReservationView | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [mode, setMode] = useState<"view" | "change" | "cancel">("view");
-  const [notice, setNotice] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [options, setOptions] = useState<ReservationOptions | null>(null);
-  const [sel, setSel] = useState<Selection | null>(null);
 
   // Se lee de la URL en el navegador: la página es estática y el token nunca pasa por el servidor web.
   useEffect(() => {
@@ -63,6 +58,35 @@ export function ManageReservation() {
     );
   }
   if (!res) return null;
+
+  return (
+    <ReservationDetails
+      res={res}
+      onChange={setRes}
+      actions={{
+        change: (body) => api<ReservationView>("/reservations/manage", { method: "PATCH", json: { ...creds, lang, ...body } }),
+        cancel: () => api<ReservationView>("/reservations/manage/cancel", { method: "POST", json: { ...creds, lang } }),
+      }}
+    />
+  );
+}
+
+export type ReservationActions = {
+  change: (body: { date: string; time: string | null; partySize: number; area: string | null }) => Promise<ReservationView>;
+  cancel: () => Promise<ReservationView>;
+};
+
+/** Datos de una reserva con sus acciones. La usan el enlace del correo y «Mis reservas» de la cuenta. */
+export function ReservationDetails({ res, onChange, actions }: { res: ReservationView; onChange: (r: ReservationView) => void; actions: ReservationActions }) {
+  const { t, lang, href } = useI18n();
+  const { site } = useSite();
+  const r = t.reservations;
+  const [error, setError] = useState<string | null>(null);
+  const [mode, setMode] = useState<"view" | "change" | "cancel">("view");
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [options, setOptions] = useState<ReservationOptions | null>(null);
+  const [sel, setSel] = useState<Selection | null>(null);
 
   const startChange = async () => {
     setNotice(null);
@@ -130,7 +154,7 @@ export function ManageReservation() {
                 setBusy(true);
                 setError(null);
                 try {
-                  setRes(await api<ReservationView>("/reservations/manage/cancel", { method: "POST", json: { ...creds, lang } }));
+                  onChange(await actions.cancel());
                   setNotice(r.cancelled);
                   setMode("view");
                 } catch (e) {
@@ -161,7 +185,7 @@ export function ManageReservation() {
                 setBusy(true);
                 setError(null);
                 try {
-                  setRes(await api<ReservationView>("/reservations/manage", { method: "PATCH", json: { ...creds, lang, date: sel.date, time: sel.time, partySize: sel.partySize, area: sel.area } }));
+                  onChange(await actions.change({ date: sel.date, time: sel.time, partySize: sel.partySize, area: sel.area }));
                   setMode("view");
                   setNotice(r.changed);
                 } catch (e) {

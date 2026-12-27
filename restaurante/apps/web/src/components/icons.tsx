@@ -58,6 +58,15 @@ export const TrashIcon = base(<><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path
 export const ExternalIcon = base(<><path d="M14 4h6v6" /><path d="M20 4 11 13" /><path d="M18 14v6H4V6h6" /></>);
 export const SearchIcon = base(<><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></>);
 export const FilterIcon = base(<><path d="M4 6h16" /><path d="M7 12h10" /><path d="M10 18h4" /></>);
+export const UserIcon = base(<><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" /></>);
+/** Favoritos del cliente (el corazón marca «Más pedido»). `filled` = guardado. */
+export function BookmarkIcon({ className = "h-5 w-5", filled }: { className?: string; filled?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d="M6.5 4h11v16.5L12 16.2l-5.5 4.3V4Z" />
+    </svg>
+  );
+}
 export const HeartIcon = base(<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20Z" />);
 export const QrIcon = base(<><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2" /></>);
 export const WineIcon = base(<><path d="M8 3h8l-.5 5a3.5 3.5 0 0 1-7 0L8 3Z" /><path d="M12 11.5V20" /><path d="M8.5 20h7" /></>);

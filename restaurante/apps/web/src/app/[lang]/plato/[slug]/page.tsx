@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FavoriteButton } from "@/components/account/FavoriteButton";
 import { DishCard, DishTags } from "@/components/menu/DishCard";
 import { DishImage } from "@/components/menu/DishImage";
 import { BagIcon, CalendarIcon, ChevronRight, ClockIcon, HeartIcon, PinIcon } from "@/components/icons";
@@ -104,6 +105,7 @@ export default async function DishPage({ params }: Props) {
                 <CalendarIcon className="h-4 w-4" /> {t.actions.reserveTable}
               </Link>
             )}
+            <FavoriteButton slug={dish.slug} name={dish.name} withLabel />
           </div>
 
           <dl className="mt-10 grid gap-x-8 gap-y-5 border-t border-line pt-8 sm:grid-cols-2">
