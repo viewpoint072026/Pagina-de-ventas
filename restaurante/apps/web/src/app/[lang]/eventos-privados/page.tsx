@@ -4,14 +4,15 @@ import { notFound } from "next/navigation";
 import { ChatIcon, LeafIcon, StoreIcon, WhatsAppIcon } from "@/components/icons";
 import { PrivateEventForm } from "@/components/events/PrivateEventForm";
 import { PageHeader } from "@/components/ui/Section";
-import { alternates, resolveLocale } from "@/i18n/server";
+import { resolveLocale } from "@/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 import { DEMO_IMAGES } from "@/lib/images";
 import { whatsappHref } from "@/lib/site";
 import { getSite } from "@/lib/site-server";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang, t } = await resolveLocale(params);
-  return { title: t.privateEvents.eyebrow, description: t.privateEvents.metaDescription, alternates: alternates("/eventos-privados", lang) };
+  return pageMetadata(lang, { path: "/eventos-privados", title: t.privateEvents.eyebrow, description: t.privateEvents.metaDescription });
 }
 
 const PERK_ICONS = [LeafIcon, StoreIcon, ChatIcon];

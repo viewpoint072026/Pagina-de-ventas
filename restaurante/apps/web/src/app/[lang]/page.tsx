@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
 import { GalleryGrid } from "@/components/content/GalleryGrid";
 import { DishCard } from "@/components/content/DishCard";
 import { LocationCard } from "@/components/content/LocationCard";
@@ -18,7 +20,11 @@ import { resolveLocale } from "@/i18n/server";
 import { formatDate, formatRating, getHome, TAG_KEYS, type HomeContent } from "@/lib/content";
 import { formatCop } from "@/lib/format";
 import { bogotaDate, formatShifts, shiftsOn } from "@/lib/hours";
-import { DEMO_IMAGES } from "@/lib/images";
+import { DEMO_IMAGES, SHARE_IMAGE } from "@/lib/images";
+import { restaurantJsonLd, websiteJsonLd } from "@/lib/jsonld";
+import { menuPriceRange } from "@/lib/menu-jsonld";
+import { getMenu } from "@/lib/menu-server";
+import { pageMetadata } from "@/lib/seo";
 import { mainLocation, mapsHref, telHref, whatsappHref, type SiteData } from "@/lib/site";
 import { getSite } from "@/lib/site-server";
 import { THEME_CONFIG, type HomeSection } from "@/lib/themes";
@@ -31,6 +37,12 @@ const MOMENTS = [
 
 type Ctx = { lang: Locale; t: Dictionary; site: SiteData; home: HomeContent; href: (p: string) => string };
 
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang, t } = await resolveLocale(params);
+  const site = await getSite(lang);
+  return pageMetadata(lang, { path: "/", title: `${site.name} · ${site.tagline || t.meta.tagline}`, description: site.description || t.meta.description, absolute: true });
+}
+
 /**
  * Inicio. Las secciones y su orden salen del tema (THEME_CONFIG.homeSections): el casual empieza
  * por horario y plato del mes, el gourmet por la historia y la degustación, la comida rápida por
@@ -38,9 +50,15 @@ type Ctx = { lang: Locale; t: Dictionary; site: SiteData; home: HomeContent; hre
  */
 export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang, t } = await resolveLocale(params);
-  const [site, home] = await Promise.all([getSite(lang), getHome(lang)]);
+  const [site, home, menu] = await Promise.all([getSite(lang), getHome(lang), getMenu(lang)]);
   const ctx: Ctx = { lang, t, site, home, href: (p) => localizePath(p, lang) };
-  return <>{THEME_CONFIG[site.theme].homeSections.map((s) => <SectionSwitch key={s} section={s} ctx={ctx} />)}</>;
+  return (
+    <>
+      <JsonLd data={websiteJsonLd(site, lang)} />
+      <JsonLd data={restaurantJsonLd(site, mainLocation(site), lang, { image: SHARE_IMAGE, priceRange: menuPriceRange(menu) })} />
+      {THEME_CONFIG[site.theme].homeSections.map((s) => <SectionSwitch key={s} section={s} ctx={ctx} />)}
+    </>
+  );
 }
 
 function SectionSwitch({ section, ctx }: { section: HomeSection; ctx: Ctx }) {
@@ -89,7 +107,7 @@ function Hero({ t, home, href, lang }: Ctx) {
   const r = home.reviews;
   return (
     <section className="relative isolate flex min-h-[78svh] items-end overflow-hidden bg-carbon text-crema">
-      <Image src={DEMO_IMAGES.hero} alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-70" />
+      <Image src={DEMO_IMAGES.hero} alt="" fill priority fetchPriority="high" quality={60} sizes="100vw" className="-z-10 object-cover opacity-70" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-carbon via-carbon/50 to-carbon/10" />
       <div className="container-x pt-32 pb-14 lg:pb-20">
         <p className="eyebrow mb-4 !text-crema/80 animate-fade-up">{t.home.eyebrow}</p>
@@ -431,7 +449,7 @@ function Direct({ t, href, site }: Ctx) {
         <FlameIcon className="h-12 w-12 opacity-80" strokeWidth={1.2} />
         <div>
           <h2 className="h-display text-3xl sm:text-4xl">{t.home.directTitle}</h2>
-          <p className="mt-2 max-w-2xl leading-relaxed opacity-85">{t.home.directText}</p>
+          <p className="mt-2 max-w-2xl leading-relaxed">{t.home.directText}</p>
         </div>
         <Link href={href("/pedidos")} className="btn bg-on-accent text-accent hover:opacity-90">
           {t.actions.orderOnline}

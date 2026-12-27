@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/content/LegalPage";
-import { alternates, resolveLocale } from "@/i18n/server";
+import { fill } from "@/i18n/dictionaries";
+import { resolveLocale } from "@/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 import { getSite } from "@/lib/site-server";
 
 type Props = { params: Promise<{ lang: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, t } = await resolveLocale(params);
-  return { title: t.legal.terms.title, alternates: alternates("/legal/terminos", lang) };
+  return pageMetadata(lang, { path: "/legal/terminos", title: t.legal.terms.title, description: fill(t.legal.terms.lead, { name: (await getSite(lang)).name }) });
 }
 
 export default async function Page({ params }: Props) {

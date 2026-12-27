@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { BalanceCheck } from "@/components/gift-cards/BalanceCheck";
 import { GiftCardForm } from "@/components/gift-cards/GiftCardForm";
 import { PageHeader } from "@/components/ui/Section";
-import { alternates, resolveLocale } from "@/i18n/server";
+import { resolveLocale } from "@/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 import { getGiftCardOptions } from "@/lib/events-server";
 import { getSite } from "@/lib/site-server";
 
@@ -11,7 +12,7 @@ export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang, t } = await resolveLocale(params);
-  return { title: t.giftCards.eyebrow, description: t.giftCards.metaDescription, alternates: alternates("/tarjetas-regalo", lang) };
+  return pageMetadata(lang, { path: "/tarjetas-regalo", title: t.giftCards.eyebrow, description: t.giftCards.metaDescription });
 }
 
 /** Compra de tarjetas de regalo y consulta de saldo. */

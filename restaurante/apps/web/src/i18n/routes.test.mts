@@ -28,6 +28,14 @@ test("lee la URL pública y devuelve la ruta interna", () => {
   assert.deepEqual(parsePublicPath("/english"), { locale: "es", internalPath: "/english" });
 });
 
+test("la forma interna con /es equivale a la URL sin prefijo", () => {
+  // Al generar la página, el botón de idioma no debe apuntar a /en/es/menu.
+  assert.deepEqual(parsePublicPath("/es"), { locale: "es", internalPath: "/" });
+  assert.equal(switchLocale("/es", "en"), "/en");
+  assert.equal(switchLocale("/es/reservas", "en"), "/en/reservations");
+  assert.deepEqual(parsePublicPath("/especiales"), { locale: "es", internalPath: "/especiales" });
+});
+
 test("ida y vuelta entre idiomas para todas las secciones", () => {
   for (const es of Object.keys(SEGMENTS_EN)) {
     const en = switchLocale(`/${es}`, "en");

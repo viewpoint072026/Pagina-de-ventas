@@ -3,14 +3,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, CalendarIcon, ClockIcon, PinIcon, TicketIcon, UsersIcon } from "@/components/icons";
+import { JsonLd } from "@/components/JsonLd";
 import { priceText, seatsBadge } from "@/components/events/EventCard";
 import { PromoBand } from "@/components/events/PromoBand";
 import { RegistrationForm } from "@/components/events/RegistrationForm";
 import { LOCALE_TAGS } from "@/i18n/config";
 import { localizePath } from "@/i18n/routes";
-import { alternates, resolveLocale } from "@/i18n/server";
+import { resolveLocale } from "@/i18n/server";
 import { eventDate, eventTime, googleCalendarHref } from "@/lib/events";
 import { getEvent } from "@/lib/events-server";
+import { breadcrumbJsonLd } from "@/lib/jsonld";
+import { pageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { getSite } from "@/lib/site-server";
 
@@ -23,12 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const e = await getEvent(slug, lang);
   if (!e || e === "missing") return {};
-  return {
-    title: e.title,
-    description: e.summary,
-    alternates: alternates(`/eventos/${e.slug}`, lang),
-    openGraph: { title: e.title, description: e.summary, images: e.image ? [{ url: e.image }] : undefined },
-  };
+  return pageMetadata(lang, { path: `/eventos/${e.slug}`, title: e.title, description: e.summary, image: e.image ? { url: e.image, alt: e.title } : null });
 }
 
 /** Ficha del evento con inscripción y datos estructurados `Event` para Google. */
@@ -65,7 +63,7 @@ export default async function EventPage({ params }: Props) {
 
   const facts = [
     { Icon: CalendarIcon, label: t.events.when, value: eventDate(e.startsAt, lang) },
-    { Icon: ClockIcon, label: "", value: `${eventTime(e.startsAt, lang)} – ${eventTime(e.endsAt, lang)}` },
+    { Icon: ClockIcon, label: t.events.time, value: `${eventTime(e.startsAt, lang)} – ${eventTime(e.endsAt, lang)}` },
     { Icon: PinIcon, label: t.events.where, value: [place.name, place.address].filter(Boolean).join(" · ") },
     { Icon: TicketIcon, label: t.events.price, value: priceText(e, t.events) },
     { Icon: UsersIcon, label: t.events.capacity, value: e.capacity == null ? t.events.unlimited : badge?.text ?? "" },
@@ -73,9 +71,10 @@ export default async function EventPage({ params }: Props) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd data={jsonLd} />
+      <JsonLd data={breadcrumbJsonLd([{ name: t.events.title, path: "/eventos" }, { name: e.title, path: `/eventos/${e.slug}` }], lang)} />
       <section className="relative isolate overflow-hidden bg-carbon text-crema">
-        {e.image && <Image src={e.image} alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-55" />}
+        {e.image && <Image src={e.image} alt="" fill priority fetchPriority="high" quality={60} sizes="100vw" className="-z-10 object-cover opacity-55" />}
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-carbon via-carbon/60 to-carbon/20" />
         <div className="container-x pt-28 pb-12 lg:pt-40 lg:pb-16">
           <Link href={localizePath("/eventos", lang)} className="mb-6 inline-flex items-center gap-1.5 text-sm text-crema/80 hover:text-crema">
@@ -92,12 +91,12 @@ export default async function EventPage({ params }: Props) {
         <div>
           <dl className="grid gap-4 sm:grid-cols-2">
             {facts.map(({ Icon, label, value }, i) => (
-              <div key={i} className="flex items-start gap-3">
-                <Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                <div>
-                  {label && <dt className="text-[12px] font-semibold tracking-[0.12em] text-muted uppercase">{label}</dt>}
-                  <dd className="first-letter:uppercase">{value}</dd>
-                </div>
+              <div key={i} className="relative pl-8">
+                <dt className="text-[12px] font-semibold tracking-[0.12em] text-muted uppercase">{label}</dt>
+                <dd className="first-letter:uppercase">
+                  <Icon className="absolute top-0.5 left-0 h-5 w-5 text-primary" />
+                  {value}
+                </dd>
               </div>
             ))}
           </dl>

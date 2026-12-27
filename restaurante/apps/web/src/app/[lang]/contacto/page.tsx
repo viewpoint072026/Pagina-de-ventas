@@ -6,7 +6,8 @@ import { MailIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "@/components/icons";
 import { PageHeader } from "@/components/ui/Section";
 import { fill } from "@/i18n/dictionaries";
 import { localizePath } from "@/i18n/routes";
-import { alternates, resolveLocale } from "@/i18n/server";
+import { resolveLocale } from "@/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 import { mainLocation, mapsHref, telHref, whatsappHref } from "@/lib/site";
 import { getSite } from "@/lib/site-server";
 
@@ -14,7 +15,7 @@ type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ asunto
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, t } = await resolveLocale(params);
-  return { title: t.contact.title, description: t.contact.lead, alternates: alternates("/contacto", lang) };
+  return pageMetadata(lang, { path: "/contacto", title: t.contact.title, description: t.contact.lead });
 }
 
 /** Contacto: canales directos (WhatsApp, teléfono, correo), formulario (llega a /admin/mensajes) y mapa. */

@@ -7,6 +7,8 @@ const SETTINGS = {
   taglineEn: "Wood-fire kitchen, coffee and bar",
   description: "Restaurante de demostración.",
   descriptionEn: "",
+  cuisine: " Colombiana, Parrilla ",
+  cuisineEn: "Colombian, Grill",
   type: "GOURMET",
   logoUrl: "",
   email: "Hola@CasaLena.example.co",
@@ -92,6 +94,7 @@ describe("Panel: configuración, sedes y horarios (e2e)", () => {
   it("el sitio público recibe la configuración, el tema y las sedes en el idioma pedido", async () => {
     const es = (await ctx.http().get("/site")).body;
     expect(es).toMatchObject({ name: "Casa Leña", theme: "gourmet", tagline: "Cocina de fuego, café y barra", modules: { pickup: false } });
+    expect(es.cuisine).toBe("Colombiana, Parrilla");
     expect(es.social).toEqual([{ key: "instagram", label: "Instagram", href: "https://www.instagram.com/casalena" }]);
     expect(es.locations[0]).toMatchObject({ slug: "chapinero", isMain: true });
     expect(es.locations[0].hours).toHaveLength(7);
@@ -103,6 +106,7 @@ describe("Panel: configuración, sedes y horarios (e2e)", () => {
 
     const en = (await ctx.http().get("/site?lang=en")).body;
     expect(en.tagline).toBe("Wood-fire kitchen, coffee and bar");
+    expect(en.cuisine).toBe("Colombian, Grill");
     // Sin traducción, se usa el texto en español.
     expect(en.description).toBe("Restaurante de demostración.");
     expect(en.locations[0].parking).toMatch(/Partner parking/);

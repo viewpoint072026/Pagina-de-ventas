@@ -7,7 +7,7 @@ import { cx } from "@/lib/format";
 import { THEME_CONFIG } from "@/lib/themes";
 
 type Settings = {
-  name: string; tagline: string; taglineEn: string | null; description: string; descriptionEn: string | null;
+  name: string; tagline: string; taglineEn: string | null; description: string; descriptionEn: string | null; cuisine: string; cuisineEn: string | null;
   type: "CASUAL" | "GOURMET" | "RAPIDA" | "CAFE"; logoUrl: string | null;
   email: string; phone: string; whatsapp: string; instagram: string | null; facebook: string | null; tiktok: string | null; googleReviewsUrl: string | null;
   legalName: string; nit: string;
@@ -17,14 +17,14 @@ type Settings = {
 
 /** Cada tipo de restaurante activa un tema visual del sitio (ver la guía de estilo). */
 const TYPES: { key: Settings["type"]; theme: keyof typeof THEME_CONFIG; name: string; text: string; swatch: string[] }[] = [
-  { key: "CASUAL", theme: "casual", name: "Casual", text: "Crema, terracota y oliva. Destaca Reservar.", swatch: ["#f6f1e7", "#b3561f", "#5c6139"] },
+  { key: "CASUAL", theme: "casual", name: "Casual", text: "Crema, terracota y oliva. Destaca Reservar.", swatch: ["#f6f1e7", "#a34c19", "#5c6139"] },
   { key: "GOURMET", theme: "gourmet", name: "Gourmet", text: "Negro y oro viejo, letra elegante. Destaca Reservar y la degustación.", swatch: ["#100e0c", "#b8955a", "#f3ede2"] },
   { key: "RAPIDA", theme: "rapida", name: "Comida rápida", text: "Blanco, rojo y amarillo. Destaca Ordenar y el menú.", swatch: ["#ffffff", "#d7261e", "#ffc425"] },
   { key: "CAFE", theme: "cafe", name: "Café", text: "Crema clara y café, formas redondeadas. Destaca Ordenar.", swatch: ["#fbf7f0", "#6f4e37", "#6b7046"] },
 ];
 
 const FIELDS = [
-  "name", "tagline", "taglineEn", "description", "descriptionEn", "type", "logoUrl", "email", "phone", "whatsapp", "instagram", "facebook", "tiktok",
+  "name", "tagline", "taglineEn", "description", "descriptionEn", "cuisine", "cuisineEn", "type", "logoUrl", "email", "phone", "whatsapp", "instagram", "facebook", "tiktok",
   "googleReviewsUrl", "legalName", "nit", "reservationsEnabled", "deliveryEnabled", "pickupEnabled", "eventsEnabled", "giftCardsEnabled", "suggestedTipPercent",
 ] as const;
 type Form = Pick<Settings, (typeof FIELDS)[number]>;
@@ -144,6 +144,8 @@ export default function AdminSettings() {
             <Field label="Eslogan (inglés)" hint="Si lo dejas vacío, el sitio en inglés muestra el texto en español."><input className="field" {...text("taglineEn")} /></Field>
             <Field label="Descripción (español)" hint="Se usa en Google y al compartir el sitio."><textarea className="field-area" maxLength={600} {...text("description")} /></Field>
             <Field label="Descripción (inglés)"><textarea className="field-area" maxLength={600} {...text("descriptionEn")} /></Field>
+            <Field label="Tipos de cocina (español)" hint="Separados por comas. Google los usa para mostrar el restaurante en búsquedas como «comida colombiana cerca»."><input className="field" maxLength={120} placeholder="Colombiana, Parrilla, Café" {...text("cuisine")} /></Field>
+            <Field label="Tipos de cocina (inglés)"><input className="field" maxLength={120} placeholder="Colombian, Grill, Coffee" {...text("cuisineEn")} /></Field>
           </div>
         </Panel>
 

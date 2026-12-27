@@ -7,22 +7,28 @@ import { ExternalIcon } from "@/components/icons";
 import { PageHeader } from "@/components/ui/Section";
 import { fill } from "@/i18n/dictionaries";
 import { localizePath } from "@/i18n/routes";
-import { alternates, resolveLocale } from "@/i18n/server";
+import { resolveLocale } from "@/i18n/server";
 import { formatRating, getReviews } from "@/lib/content";
 import { cx } from "@/lib/format";
+import { pageMetadata } from "@/lib/seo";
 import { getSite } from "@/lib/site-server";
 
 type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ pagina?: string; page?: string; estrellas?: string; stars?: string }> };
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { lang, t } = await resolveLocale(params);
-  return { title: t.reviews.title, description: t.reviews.lead, alternates: alternates("/resenas", lang) };
-}
 
 const int = (v: string | undefined, min: number, max: number) => {
   const n = Number(v);
   return Number.isInteger(n) && n >= min && n <= max ? n : undefined;
 };
+
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const { lang, t } = await resolveLocale(params);
+  const sp = await searchParams;
+  const meta = await pageMetadata(lang, { path: "/resenas", title: t.reviews.title, description: t.reviews.lead });
+  // Cada página de reseñas es su propia URL canónica; las filtradas por estrellas apuntan a la lista completa.
+  const page = sp.estrellas ?? sp.stars ? 1 : int(sp.pagina ?? sp.page, 1, 500) ?? 1;
+  if (page === 1) return meta;
+  return { ...meta, title: `${t.reviews.title} · ${page}`, alternates: { canonical: `${localizePath("/resenas", lang)}?${lang === "en" ? "page" : "pagina"}=${page}` } };
+}
 
 /** Reseñas aprobadas con promedio, reparto por estrellas, filtro, paginación y formulario (entra por moderar). */
 export default async function ReviewsPage({ params, searchParams }: Props) {

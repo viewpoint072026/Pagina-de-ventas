@@ -27,10 +27,8 @@ export function LanguageSwitcher({ className, onInverse }: { className?: string;
     <a
       href={href}
       hrefLang={other}
-      lang={other}
       onClick={onClick}
       title={t.language.switchTo}
-      aria-label={t.language.switchTo}
       className={cx(
         "inline-flex h-9 items-center gap-1 rounded-btn border px-1 text-[11px] font-bold tracking-[0.12em] transition-colors",
         onInverse ? "border-on-inverse/30 hover:border-on-inverse/70" : "border-line hover:border-fg/60",
@@ -48,6 +46,7 @@ export function LanguageSwitcher({ className, onInverse }: { className?: string;
           {l}
         </span>
       ))}
+      <span className="sr-only">{t.language.switchTo}</span>
     </a>
   );
 }

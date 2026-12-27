@@ -5,6 +5,7 @@
    Los colores de las utilidades son semánticos (bg, fg, primary…) para que cada tema
    los cambie sin tocar los componentes. El tema activo va en <html data-theme="…">.
    Contraste comprobado (WCAG AA): texto sobre fondo ≥ 4.5:1 en los cuatro temas.
+   `highlight` es para textos sobre franjas oscuras (bg-inverse); sobre fondo claro se usa `primary`.
    ========================================================= */
 @theme {
   /* Paleta de marca Casa Leña (sección 4.3 del plan) */
@@ -19,14 +20,14 @@
   --color-surface: #fffdf8;
   --color-surface-2: #ede5d6;
   --color-fg: #1c1a17;
-  --color-muted: #6b6459;
+  --color-muted: #625b50;
   --color-line: #ddd3c2;
-  --color-primary: #b3561f;
-  --color-primary-hover: #9a4818;
+  --color-primary: #a34c19;
+  --color-primary-hover: #8a3f13;
   --color-on-primary: #ffffff;
   --color-accent: #5c6139;
   --color-on-accent: #f6f1e7;
-  --color-highlight: #c4622d;
+  --color-highlight: #d9763f;
   --color-inverse: #1c1a17;
   --color-on-inverse: #f6f1e7;
   --color-inverse-muted: #b5ab9a;
@@ -83,14 +84,14 @@
   --color-surface: #fffdf8;
   --color-surface-2: #ede5d6;
   --color-fg: #1c1a17;
-  --color-muted: #6b6459;
+  --color-muted: #625b50;
   --color-line: #ddd3c2;
-  --color-primary: #b3561f;
-  --color-primary-hover: #9a4818;
+  --color-primary: #a34c19;
+  --color-primary-hover: #8a3f13;
   --color-on-primary: #ffffff;
   --color-accent: #5c6139;
   --color-on-accent: #f6f1e7;
-  --color-highlight: #c4622d;
+  --color-highlight: #d9763f;
   --color-inverse: #1c1a17;
   --color-on-inverse: #f6f1e7;
   --color-inverse-muted: #b5ab9a;
@@ -157,7 +158,7 @@
   --color-on-primary: #ffffff;
   --color-accent: #ffc425;
   --color-on-accent: #111111;
-  --color-highlight: #d7261e;
+  --color-highlight: #ffc425;
   --color-inverse: #111111;
   --color-on-inverse: #ffffff;
   --color-inverse-muted: #a3a3a3;
@@ -183,14 +184,14 @@
   --color-surface: #ffffff;
   --color-surface-2: #f1e7d8;
   --color-fg: #3b2a20;
-  --color-muted: #7a6656;
+  --color-muted: #756152;
   --color-line: #e6d9c6;
   --color-primary: #6f4e37;
   --color-primary-hover: #5a3f2c;
   --color-on-primary: #ffffff;
   --color-accent: #6b7046;
   --color-on-accent: #fbf7f0;
-  --color-highlight: #b3561f;
+  --color-highlight: #e09a5b;
   --color-inverse: #3b2a20;
   --color-on-inverse: #fbf7f0;
   --color-inverse-muted: #cdb9a5;
@@ -211,11 +212,13 @@
 }
 
 @layer base {
-  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; scroll-padding-top: 6rem; -webkit-tap-highlight-color: transparent; }
   body { @apply bg-bg text-fg font-sans antialiased; }
   ::selection { background: var(--color-primary); color: var(--color-on-primary); }
   :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
   input, select, textarea, button { font: inherit; }
+  /* Por defecto un fieldset no se encoge por debajo de su contenido y ensancha la página en el celular. */
+  fieldset { min-width: 0; }
 }
 
 @utility container-x { @apply mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-10; }
@@ -259,6 +262,11 @@
 @utility tag { @apply inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold whitespace-nowrap; }
 @utility link-underline {
   @apply relative after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-500 hover:after:origin-left hover:after:scale-x-100;
+}
+/* Enlace que cubre toda su tarjeta (el contenedor debe ser `relative`): el foco del teclado se dibuja en la tarjeta. */
+@utility card-link {
+  @apply outline-none after:absolute after:inset-0 after:rounded-card;
+  &:focus-visible::after { outline: 2px solid var(--color-primary); outline-offset: -3px; }
 }
 @utility skeleton { @apply animate-pulse rounded-card bg-surface-2; }
 

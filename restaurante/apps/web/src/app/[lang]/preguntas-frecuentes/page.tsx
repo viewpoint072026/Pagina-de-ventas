@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
 import { ChevronRight } from "@/components/icons";
 import { PageHeader } from "@/components/ui/Section";
 import { localizePath } from "@/i18n/routes";
-import { alternates, resolveLocale } from "@/i18n/server";
+import { resolveLocale } from "@/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 import { whatsappHref } from "@/lib/site";
 import { getSite } from "@/lib/site-server";
 
@@ -11,7 +13,7 @@ type Props = { params: Promise<{ lang: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, t } = await resolveLocale(params);
-  return { title: t.faq.title, description: t.faq.lead, alternates: alternates("/preguntas-frecuentes", lang) };
+  return pageMetadata(lang, { path: "/preguntas-frecuentes", title: t.faq.title, description: t.faq.lead });
 }
 
 /** Preguntas frecuentes en acordeón (<details>, sin JavaScript) con datos estructurados FAQPage. */
@@ -25,7 +27,7 @@ export default async function FaqPage({ params }: Props) {
   };
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd data={jsonLd} />
       <PageHeader title={t.faq.title} lead={t.faq.lead} />
       <div className="container-x section-y grid gap-12 lg:grid-cols-[220px_1fr] lg:gap-16">
         <nav aria-label={t.faq.title} className="hidden lg:block">

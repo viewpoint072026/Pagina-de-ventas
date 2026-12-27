@@ -13,6 +13,7 @@ export function WhatsAppButton() {
   const { site } = useSite();
   const ordering = useOrdering();
   return (
+    <aside aria-label="WhatsApp">
     <a
       href={whatsappHref(site.whatsapp, t.whatsapp.message)}
       target="_blank"
@@ -30,5 +31,6 @@ export function WhatsAppButton() {
         {t.whatsapp.label}
       </span>
     </a>
+    </aside>
   );
 }

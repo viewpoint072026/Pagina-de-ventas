@@ -22,12 +22,14 @@ export const priceText = (e: SiteEvent, t: Dictionary["events"]) => (e.price ===
 export function EventCard({ event: e, lang, t, featured = false }: { event: SiteEvent; lang: Locale; t: Dictionary["events"]; featured?: boolean }) {
   const href = localizePath(`/eventos/${e.slug}`, lang);
   const badge = seatsBadge(e, t);
+  // El destacado va directamente bajo el título de la página; los demás, bajo el título de su mes.
+  const Heading = featured ? "h2" : "h3";
   const day = eventDate(e.startsAt, lang, { day: "numeric" });
   const month = eventDate(e.startsAt, lang, { month: "short" }).replace(".", "");
   return (
-    <article className={cx("group card relative flex flex-col overflow-hidden", featured && "lg:flex-row", e.status === "CANCELLED" && "opacity-75")}>
+    <article className={cx("group card relative flex flex-col overflow-hidden", featured && "lg:flex-row")}>
       <div className={cx("relative aspect-[16/10] overflow-hidden bg-surface-2", featured && "lg:aspect-auto lg:w-3/5")}>
-        {e.image && <Image src={e.image} alt="" fill sizes={featured ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"} className="object-cover transition-transform duration-[1.2s] group-hover:scale-105" />}
+        {e.image && <Image src={e.image} alt="" fill sizes={featured ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"} priority={featured} fetchPriority={featured ? "high" : undefined} className={cx("object-cover transition-transform duration-[1.2s] group-hover:scale-105", e.status === "CANCELLED" && "opacity-50 grayscale")} />}
         <div className="absolute top-4 left-4 flex flex-col items-center rounded-btn bg-bg/95 px-3 py-2 text-fg shadow-sm backdrop-blur">
           <span className="h-display text-2xl leading-none">{day}</span>
           <span className="text-[11px] font-semibold tracking-[0.14em] uppercase">{month}</span>
@@ -36,11 +38,11 @@ export function EventCard({ event: e, lang, t, featured = false }: { event: Site
       </div>
       <div className={cx("flex flex-1 flex-col p-6", featured && "lg:justify-center lg:p-10")}>
         <p className="eyebrow mb-2 capitalize">{eventDate(e.startsAt, lang, { weekday: "long" })}</p>
-        <h3 className={cx("h-display", featured ? "text-3xl lg:text-4xl" : "text-2xl")}>
-          <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none">
+        <Heading className={cx("h-display", featured ? "text-3xl lg:text-4xl" : "text-2xl")}>
+          <Link href={href} className="card-link">
             {e.title}
           </Link>
-        </h3>
+        </Heading>
         <p className="mt-3 leading-relaxed text-muted">{e.summary}</p>
         <ul className="mt-5 space-y-1.5 text-sm text-muted">
           <li className="flex items-center gap-2"><ClockIcon className="h-4 w-4 shrink-0" /> {eventTime(e.startsAt, lang)} – {eventTime(e.endsAt, lang)}</li>

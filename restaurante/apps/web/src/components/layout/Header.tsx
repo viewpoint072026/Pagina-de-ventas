@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { parsePublicPath } from "@/i18n/routes";
 import { cx } from "@/lib/format";
@@ -23,6 +23,8 @@ export function Header() {
   const current = parsePublicPath(pathname).internalPath;
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -34,9 +36,26 @@ export function Header() {
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const trigger = menuButton.current;
+    // El foco se queda dentro del menú mientras está abierto y vuelve al botón al cerrarlo.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return setOpen(false);
+      if (e.key !== "Tab") return;
+      const items = menu.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
+      if (!items?.length) return;
+      const [first, last] = [items[0], items[items.length - 1]];
+      const active = document.activeElement;
+      const outside = !menu.current!.contains(active);
+      if (e.shiftKey ? active === first || outside : active === last || outside) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      trigger?.focus({ preventScroll: true });
+    };
   }, [open]);
 
   const isActive = (path: string) => current === path || current.startsWith(`${path}/`);
@@ -44,7 +63,7 @@ export function Header() {
   return (
     <>
       {/* Franja superior: lo esencial arriba (estado, dirección, teléfono e idioma). */}
-      <div className="hidden bg-inverse text-on-inverse md:block">
+      <section aria-label={t.a11y.topBar} className="hidden bg-inverse text-on-inverse md:block">
         <div className="container-x flex h-10 items-center gap-6 text-xs">
           <OpenStatus />
           <span className="inline-flex items-center gap-1.5 text-on-inverse/80">
@@ -57,7 +76,7 @@ export function Header() {
           </a>
           <LanguageSwitcher onInverse className="h-7" />
         </div>
-      </div>
+      </section>
 
       <header className={cx("sticky top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-300", scrolled ? "border-line bg-bg/90 shadow-sm backdrop-blur-xl" : "border-transparent bg-bg")}>
         <div className="container-x flex h-16 items-center gap-4 lg:h-20">
@@ -82,7 +101,7 @@ export function Header() {
               {user && <span aria-hidden className="absolute top-1.5 right-1.5 h-2.5 w-2.5 rounded-full border-2 border-bg bg-primary" />}
             </Link>
             <ActionButtons className="hidden sm:flex" />
-            <button type="button" onClick={() => setOpen(true)} className="-mr-2 p-2 lg:hidden" aria-label={t.a11y.openMenu} aria-expanded={open} aria-controls="menu-movil">
+            <button ref={menuButton} type="button" onClick={() => setOpen(true)} className="-mr-2 p-2 lg:hidden" aria-label={t.a11y.openMenu} aria-expanded={open} aria-controls="menu-movil">
               <MenuIcon className="h-6 w-6" />
             </button>
           </div>
@@ -91,7 +110,7 @@ export function Header() {
 
       {/* Menú móvil */}
       {open && (
-        <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label={t.a11y.mainNav} id="menu-movil">
+        <div ref={menu} className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label={t.a11y.mainNav} id="menu-movil">
           <div className="absolute inset-0 bg-carbon/50 animate-fade-in" onClick={() => setOpen(false)} />
           <div className="absolute inset-y-0 left-0 flex w-[88%] max-w-sm flex-col bg-bg shadow-2xl animate-slide-in-left">
             <div className="flex h-16 items-center justify-between border-b border-line px-5">

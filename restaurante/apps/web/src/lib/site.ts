@@ -1,6 +1,6 @@
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { SpecialDay, WeeklyHours } from "./hours";
-import { isTheme, type ThemeKey } from "./themes";
+import { isTheme, type ThemeKey } from "./themes.ts";
 
 /** URL pública del sitio (SEO, sitemap, enlaces canónicos). */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3001").replace(/\/$/, "");
@@ -32,6 +32,8 @@ export type SiteData = {
   name: string;
   tagline: string;
   description: string;
+  /** Tipos de cocina separados por comas (datos estructurados para Google). */
+  cuisine: string;
   type: "CASUAL" | "GOURMET" | "RAPIDA" | "CAFE";
   theme: ThemeKey;
   logoUrl: string | null;
@@ -58,6 +60,7 @@ export const FALLBACK_SITE: SiteData = {
   name: process.env.NEXT_PUBLIC_RESTAURANT_NAME ?? "Casa Leña",
   tagline: "Cocina de fuego, café y barra",
   description: "",
+  cuisine: "",
   type: "CASUAL",
   theme: isTheme(envTheme) ? envTheme : "casual",
   logoUrl: null,

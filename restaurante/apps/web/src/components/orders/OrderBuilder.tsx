@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { BagIcon, ChevronRight, ClockIcon, HeartIcon, PlusIcon, SearchIcon } from "@/components/icons";
-import { DishTags } from "@/components/menu/DishCard";
+import { DishTags, SOLD_OUT_IMAGE } from "@/components/menu/DishCard";
 import { DishImage } from "@/components/menu/DishImage";
 import { fill } from "@/i18n/dictionaries";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -171,7 +171,7 @@ export function OrderBuilder({ menu, options }: { menu: MenuData; options: Order
 function DishRow({ dish: d, location, now, onPick }: { dish: MenuDish; location: string; now: boolean; onPick: () => void }) {
   const { t } = useI18n();
   return (
-    <li className={cx("relative flex gap-4 py-4", d.soldOut && "opacity-60")}>
+    <li className={"relative flex gap-4 py-4"}>
       <div className="min-w-0 flex-1">
         <h3 className="flex items-center gap-2 text-[17px] leading-snug font-semibold">
           {d.name}
@@ -183,7 +183,7 @@ function DishRow({ dish: d, location, now, onPick }: { dish: MenuDish; location:
         {!now && !d.soldOut && <p className="mt-1 text-[13px] text-muted">{fill(t.orders.onlyIn, { services: d.services.map((s) => t.menu.services[s]).join(" · ") })}</p>}
       </div>
       <div className="relative h-28 w-28 shrink-0">
-        <div className="absolute inset-0 overflow-hidden rounded-card bg-surface-2"><DishImage src={d.image} alt="" sizes="112px" /></div>
+        <div className="absolute inset-0 overflow-hidden rounded-card bg-surface-2"><DishImage src={d.image} alt="" sizes="112px" className={d.soldOut ? SOLD_OUT_IMAGE : undefined} /></div>
         {!d.soldOut && (
           <button type="button" onClick={onPick} aria-label={fill(t.orders.addDish, { name: d.name })} className="absolute -right-1 -bottom-1 grid h-11 w-11 place-items-center rounded-full bg-primary text-on-primary shadow-md after:absolute after:-inset-2 hover:bg-primary-hover">
             <PlusIcon className="h-5 w-5" />

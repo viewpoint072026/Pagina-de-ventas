@@ -124,6 +124,9 @@ model RestaurantSettings {
   taglineEn           String?
   description         String         @default("")
   descriptionEn       String?
+  /// Tipos de cocina separados por comas («Colombiana, Parrilla»): datos estructurados para Google.
+  cuisine             String         @default("")
+  cuisineEn           String?
   /// Tipo de restaurante: define el tema visual, el orden del inicio y la acción principal.
   type                RestaurantType @default(CASUAL)
   /// Logo subido desde el panel (si no hay, se usa el logotipo tipográfico).

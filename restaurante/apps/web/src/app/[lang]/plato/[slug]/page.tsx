@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/JsonLd";
 import { FavoriteButton } from "@/components/account/FavoriteButton";
 import { DishCard, DishTags } from "@/components/menu/DishCard";
 import { DishImage } from "@/components/menu/DishImage";
@@ -8,11 +9,13 @@ import { BagIcon, CalendarIcon, ChevronRight, ClockIcon, HeartIcon, PinIcon } fr
 import { LOCALES } from "@/i18n/config";
 import { fill, type Dictionary } from "@/i18n/dictionaries";
 import { localizePath } from "@/i18n/routes";
-import { alternates, resolveLocale } from "@/i18n/server";
+import { resolveLocale } from "@/i18n/server";
 import { formatCop } from "@/lib/format";
 import type { DishDetail } from "@/lib/menu";
-import { dishJsonLd, jsonLdString } from "@/lib/menu-jsonld";
+import { breadcrumbJsonLd } from "@/lib/jsonld";
+import { dishJsonLd } from "@/lib/menu-jsonld";
 import { getDish, getDishSlugs } from "@/lib/menu-server";
+import { pageMetadata } from "@/lib/seo";
 import { getSite } from "@/lib/site-server";
 
 /** Cada plato tiene su página (posicionamiento en Google). Se regenera cada minuto; los platos nuevos se generan al primer visitante. */
@@ -32,12 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const dish = await getDish(slug, lang);
   if (!dish) return { title: t.notFound.title, robots: { index: false } };
   const title = fill(t.menu.dishTitle, { name: dish.name, category: dish.category.name });
-  return {
-    title,
-    description: dish.description,
-    alternates: alternates(`/plato/${dish.slug}`, lang),
-    openGraph: { title: dish.name, description: dish.description, ...(dish.image && { images: [{ url: dish.image, alt: dish.name }] }) },
-  };
+  return pageMetadata(lang, { path: `/plato/${dish.slug}`, title, description: dish.description, image: dish.image ? { url: dish.image, alt: dish.name } : null });
 }
 
 function optionsRule(g: DishDetail["modifierGroups"][number], t: Dictionary) {
@@ -60,7 +58,8 @@ export default async function DishPage({ params }: Props) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(dishJsonLd(dish, lang)) }} />
+      <JsonLd data={dishJsonLd(dish, lang)} />
+      <JsonLd data={breadcrumbJsonLd([{ name: t.menu.title, path: "/menu" }, { name: dish.name, path: `/plato/${dish.slug}` }], lang)} />
       <nav aria-label={lang === "en" ? "Breadcrumb" : "Ruta de navegación"} className="container-x pt-6 text-[13px] text-muted">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li><Link href={menuHref} className="hover:text-fg">{t.menu.title}</Link></li>

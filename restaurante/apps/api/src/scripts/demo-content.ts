@@ -51,6 +51,8 @@ export const SETTINGS = {
     "Un restaurante que vive todo el día: café de especialidad y pan del horno por la mañana, almuerzo rápido y bien hecho al mediodía y cocina de fuego con maridaje por la noche.",
   descriptionEn:
     "A restaurant that lives all day long: specialty coffee and fresh bread in the morning, a quick, well-made lunch at noon and wood-fire cooking with wine pairing at night.",
+  cuisine: "Colombiana, Parrilla, Café",
+  cuisineEn: "Colombian, Grill, Coffee",
   email: "hola@casalena.example.co",
   phone: "+57 601 555 0123",
   whatsapp: "573001234567",

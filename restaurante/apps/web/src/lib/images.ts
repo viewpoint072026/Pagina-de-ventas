@@ -1,6 +1,9 @@
 /** Fotos de demostración de Unsplash (licencia libre), servidas desde su CDN como en la tienda. */
 const u = (id: string, w: number, h: number) => `https://images.unsplash.com/${id}?auto=format&q=80&fit=crop&w=${w}&h=${h}`;
 
+/** Vista previa al compartir un enlace cuando la página no tiene foto propia (proporción 1.91:1 de Open Graph). */
+export const SHARE_IMAGE = u("photo-1544025162-d76694265947", 1200, 630);
+
 export const DEMO_IMAGES = {
   hero: u("photo-1544025162-d76694265947", 2000, 1300),
   cafe: u("photo-1509042239860-f550ce710b93", 900, 1100),

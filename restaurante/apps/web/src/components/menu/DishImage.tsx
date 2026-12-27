@@ -16,5 +16,5 @@ export function DishImage({ src, alt, sizes, priority, className }: { src: strin
       </div>
     );
   }
-  return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} unoptimized={!isOptimizable(src, API_URL)} className={cx("object-cover", className)} />;
+  return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} fetchPriority={priority ? "high" : undefined} unoptimized={!isOptimizable(src, API_URL)} className={cx("object-cover", className)} />;
 }

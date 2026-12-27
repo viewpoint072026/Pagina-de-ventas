@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
 import { DishCard, DishTags } from "@/components/menu/DishCard";
 import { DishImage } from "@/components/menu/DishImage";
 import { MenuBrowser } from "@/components/menu/MenuBrowser";
@@ -8,9 +9,10 @@ import { TastingMenuSection } from "@/components/menu/TastingMenuSection";
 import { ArrowRight } from "@/components/icons";
 import { PageHeader, SectionHeader } from "@/components/ui/Section";
 import { localizePath } from "@/i18n/routes";
-import { alternates, resolveLocale } from "@/i18n/server";
+import { resolveLocale } from "@/i18n/server";
 import { formatCop } from "@/lib/format";
-import { jsonLdString, menuJsonLd } from "@/lib/menu-jsonld";
+import { menuJsonLd } from "@/lib/menu-jsonld";
+import { pageMetadata } from "@/lib/seo";
 import { getMenu } from "@/lib/menu-server";
 import { getSite } from "@/lib/site-server";
 
@@ -23,12 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, t } = await resolveLocale(params);
   const menu = await getMenu(lang);
   const image = menu?.categories.find((c) => c.image)?.image;
-  return {
-    title: t.menu.title,
-    description: t.menu.lead,
-    alternates: alternates("/menu", lang),
-    openGraph: { title: t.menu.title, description: t.menu.lead, ...(image && { images: [{ url: image }] }) },
-  };
+  return pageMetadata(lang, { path: "/menu", title: t.menu.title, description: t.menu.lead, image: image ? { url: image, alt: t.menu.title } : null });
 }
 
 /** Carta pública: destacados, carta interactiva con filtros y menú de degustación. */
@@ -51,7 +48,7 @@ export default async function MenuPage({ params }: Props) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(menuJsonLd(menu, site.name, lang, t.menu.title)) }} />
+      <JsonLd data={menuJsonLd(menu, site.name, lang, t.menu.title)} />
       <PageHeader eyebrow={t.menu.eyebrow} title={t.menu.title} lead={t.menu.lead} />
 
       {(dishOfMonth || popular.length > 0) && (
@@ -66,7 +63,7 @@ export default async function MenuPage({ params }: Props) {
                   <p className="eyebrow mb-3">{t.menu.dishOfMonth}</p>
                   <p className="-mt-1 mb-3 text-sm text-muted">{t.menu.dishOfMonthLead}</p>
                   <h2 className="h-display text-3xl sm:text-4xl">
-                    <Link href={localizePath(`/plato/${dishOfMonth.slug}`, lang)} className="after:absolute after:inset-0">{dishOfMonth.name}</Link>
+                    <Link href={localizePath(`/plato/${dishOfMonth.slug}`, lang)} className="card-link">{dishOfMonth.name}</Link>
                   </h2>
                   <p className="mt-4 leading-relaxed text-muted">{dishOfMonth.description}</p>
                   <DishTags dish={dishOfMonth} className="mt-4" />
