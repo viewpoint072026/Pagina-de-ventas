@@ -2,7 +2,7 @@
  * Abre Casa Leña en Windows: enciende la base de datos, la API y el sitio, y abre el navegador.
  *   node.exe iniciar.js            → abre la página y la deja encendida hasta presionar Enter o cerrar la ventana
  *   node.exe iniciar.js --cerrar   → cierra la que esté encendida (lo usa el instalador)
- * Todo escucha solo en 127.0.0.1. Los datos quedan en ..\datos y sobreviven a una actualización.
+ * Todo escucha solo en este computador (127.0.0.1 o ::1). Los datos quedan en ..\datos y sobreviven a una actualización.
  */
 const { spawn, spawnSync } = require("node:child_process");
 const crypto = require("node:crypto");
@@ -256,7 +256,8 @@ async function iniciar() {
   if (cerrando) return;
   encender("api", "api", "dist/main.js", envApi);
   await esperar(`${API}/health`, 60);
-  encender("sitio", path.join("sitio", "apps", "web"), "server.js", { ...comun, NODE_ENV: "production", HOSTNAME: "127.0.0.1", PORT: "3001", API_INTERNAL_URL: "http://127.0.0.1:4001" });
+  // HOSTNAME debe ser localhost: con 127.0.0.1 Next toma las reescrituras de idioma como otro sitio y redirige sin fin.
+  encender("sitio", path.join("sitio", "apps", "web"), "server.js", { ...comun, NODE_ENV: "production", HOSTNAME: "localhost", PORT: "3001", API_INTERNAL_URL: "http://127.0.0.1:4001" });
   await esperar(SITIO, 60);
   await calentar(["/", "/menu", "/reservas", "/pedidos", "/eventos", "/en"], primeraVez ? 3 : 2);
   if (cerrando) return;

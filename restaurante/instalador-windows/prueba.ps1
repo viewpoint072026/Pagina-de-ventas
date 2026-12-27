@@ -19,7 +19,7 @@ function Abrir {
   $env:Path = $pathOriginal
   while ($reloj.Elapsed.TotalSeconds -lt 180) {
     if ($script:abierta.HasExited) { Mostrar-Registros; throw 'La pagina se cerro sola' }
-    try { if ((Invoke-WebRequest 'http://127.0.0.1:3001/menu' -UseBasicParsing -TimeoutSec 5).Content -match 'Hamburguesa Le') { "Abierta en {0:N0} s" -f $reloj.Elapsed.TotalSeconds; return } } catch {}
+    try { if ((Invoke-WebRequest 'http://localhost:3001/menu' -UseBasicParsing -TimeoutSec 5).Content -match 'Hamburguesa Le') { "Abierta en {0:N0} s" -f $reloj.Elapsed.TotalSeconds; return } } catch {}
     Start-Sleep 1
   }
   Mostrar-Registros; throw 'La pagina no abrio en 3 minutos'
