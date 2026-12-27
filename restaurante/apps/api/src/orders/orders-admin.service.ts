@@ -29,7 +29,7 @@ export class OrdersAdminService {
       this.prisma.order.count({ where: { ...at, status: "PENDING_PAYMENT" } }),
       // Cancelados que sí se pagaron: hay que reactivarlos o devolver el dinero.
       this.prisma.order.findMany({ where: { ...at, status: "CANCELLED", paymentStatus: "APPROVED", paymentMethod: { not: null }, isDemo: false }, orderBy: { cancelledAt: "desc" }, take: 20, include, omit }),
-      this.prisma.order.findMany({ where: { ...at, status: "DELIVERED", updatedAt: { gte: start } }, orderBy: { updatedAt: "desc" }, take: 20, include, omit }),
+      this.prisma.order.findMany({ where: { ...at, status: "DELIVERED", events: { some: { status: "DELIVERED", createdAt: { gte: start } } } }, orderBy: { updatedAt: "desc" }, take: 20, include, omit }),
     ]);
     return { now: new Date().toISOString(), active, pendingPayment: pending, attention, done };
   }

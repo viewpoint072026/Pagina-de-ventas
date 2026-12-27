@@ -21,15 +21,15 @@ export function FormField({ label, hint, error, children, className }: { label: 
   );
 }
 
-/** Selector de medio de pago con los textos del idioma de la página. */
-export function PaymentPicker({ options, value, onChange, legend }: { options: PaymentOption[]; value: string | null; onChange: (m: PaymentOption["method"]) => void; legend: string }) {
+/** Selector de medio de pago con los textos del idioma de la página. `cod` cambia el texto de «Pagar en el restaurante» (en pedidos es contra entrega). */
+export function PaymentPicker({ options, value, onChange, legend, cod }: { options: PaymentOption[]; value: string | null; onChange: (m: PaymentOption["method"]) => void; legend: string; cod?: { label: string; description: string } }) {
   const { t } = useI18n();
   return (
     <fieldset>
       <legend className="label">{legend}</legend>
       <div className="space-y-2">
         {options.map((o) => {
-          const text = t.payments[o.method];
+          const text = o.method === "COD" && cod ? cod : t.payments[o.method];
           return (
             <label
               key={o.method}

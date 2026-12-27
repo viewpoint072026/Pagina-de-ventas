@@ -478,7 +478,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     const inbox = o.location.email ?? settings?.email;
     await Promise.all([
       this.mail.send(o.email, "orderReceived", this.mailVars(o)),
-      inbox && this.mail.send(inbox, "orderNotify", { ...this.mailVars(o, "es"), phone: o.phone, email: o.email, notes: o.notes ?? "", adminUrl: `${this.cfg.webUrl}/admin/pedidos` }),
+      inbox && this.mail.send(inbox, "orderNotify", { ...this.mailVars(o, "es"), phone: o.phone, email: o.email, notes: o.notes ?? "", adminUrl: `${this.cfg.webUrl}/admin/pedidos?pedido=${o.id}` }),
     ]);
   }
 
