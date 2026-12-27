@@ -53,3 +53,11 @@ export function shiftsError(shifts: Shift[]): string | null {
   }
   return null;
 }
+
+/** Fecha y hora legibles en Bogotá para correos: «jueves, 24 de diciembre, 8:00 p. m.». */
+export function formatWhen(at: Date, locale: "es" | "en", opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }) {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "es-CO", { timeZone: "America/Bogota", ...opts }).format(at).replace(/\u202f|\u00a0/g, " ");
+}
+
+/** Solo la fecha (sin hora) en Bogotá: «24 de diciembre de 2027». */
+export const formatDate = (at: Date, locale: "es" | "en") => formatWhen(at, locale, { day: "numeric", month: "long", year: "numeric" });

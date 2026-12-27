@@ -1,8 +1,9 @@
 /**
  * Plantillas de correo transaccional en español e inglés (según el idioma del cliente).
  * HTML sencillo con estilos en línea (compatible con Gmail y Outlook) más versión de texto plano.
- * Las tareas 4 a 6 agregan reservas, pedidos, eventos y tarjetas de regalo.
+ * Reservas (tarea 4) y eventos y tarjetas de regalo (tarea 6) viven en sus propios archivos.
  */
+import { eventTemplates, type EventTemplateVars } from "./event-templates";
 import { reservationTemplates, type ReservationTemplateVars } from "./reservation-templates";
 
 export type MailLocale = "es" | "en";
@@ -13,7 +14,7 @@ export type TemplateVars = {
   welcome: Base & { name: string };
   passwordReset: Base & { name: string; url: string; minutes: number };
   passwordChanged: Base & { name: string; recoverUrl: string };
-} & ReservationTemplateVars;
+} & ReservationTemplateVars & EventTemplateVars;
 export type TemplateName = keyof TemplateVars;
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -34,6 +35,7 @@ export const button = (url: string, label: string) =>
   `<p style="margin:22px 0"><a href="${esc(url)}" style="background:#c4622d;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-size:14px;font-weight:600">${esc(label)}</a></p>`;
 
 type Rendered = { subject: string; html: string; text: string };
+
 
 const templates: { [K in TemplateName]: (v: TemplateVars[K]) => Rendered } = {
   welcome: (v) =>
@@ -73,6 +75,7 @@ const templates: { [K in TemplateName]: (v: TemplateVars[K]) => Rendered } = {
           text: `Hola, ${v.name}. Tu contraseña cambió. Si no fuiste tú: ${v.recoverUrl}`,
         },
   ...reservationTemplates,
+  ...eventTemplates,
 };
 
 export function renderTemplate<K extends TemplateName>(name: K, vars: TemplateVars[K]): Rendered {

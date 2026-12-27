@@ -153,14 +153,11 @@ export const NAV_FOOTER = {
 /** Secciones que llegan en las próximas tareas: mientras tanto muestran «Próximamente» en lugar de un 404. */
 export const UPCOMING_SECTIONS: { path: string; navKey: keyof Dictionary["nav"] }[] = [
   { path: "/pedidos", navKey: "order" },
-  { path: "/eventos", navKey: "events" },
-  { path: "/eventos-privados", navKey: "privateEvents" },
   { path: "/nosotros", navKey: "about" },
   { path: "/galeria", navKey: "gallery" },
   { path: "/resenas", navKey: "reviews" },
   { path: "/sedes", navKey: "locations" },
   { path: "/contacto", navKey: "contact" },
-  { path: "/tarjetas-regalo", navKey: "giftCards" },
   { path: "/preguntas-frecuentes", navKey: "faq" },
   { path: "/cuenta", navKey: "account" },
   { path: "/ingresar", navKey: "signIn" },
