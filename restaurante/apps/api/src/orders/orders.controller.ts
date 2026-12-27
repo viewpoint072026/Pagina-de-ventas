@@ -72,6 +72,12 @@ export class MyOrdersController {
   mine(@CurrentUser() user: AuthUser, @Query() q: LangDto) {
     return this.orders.mine(user.id, q.lang ?? "es");
   }
+
+  /** «Volver a pedir»: el carrito de ese pedido con la carta y los precios de hoy. No crea nada. */
+  @Get(":number/reorder")
+  reorder(@CurrentUser() user: AuthUser, @Param("number") number: string, @Query() q: LangDto) {
+    return this.orders.reorder(user.id, number, q.lang ?? "es");
+  }
 }
 
 @AdminOnly()

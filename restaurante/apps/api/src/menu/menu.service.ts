@@ -99,6 +99,19 @@ export class MenuService {
     };
   }
 
+  /** Favoritos del cliente que siguen en la carta, el más reciente primero. */
+  async favorites(userId: string, lang: Lang, now = new Date()) {
+    const rows = await this.prisma.favoriteDish.findMany({
+      where: { userId, dish: { active: true, category: { active: true } } },
+      orderBy: { createdAt: "desc" },
+      include: { dish: { include: { category: true, locations: { include: { location: { select: { slug: true } } } } } } },
+    });
+    return rows.map(({ dish }) => {
+      const { soldCount: _s, ...card } = this.card(dish, dish.category, lang, now);
+      return card;
+    });
+  }
+
   /** Slugs públicos (sitemap y páginas estáticas). */
   async slugs() {
     const dishes = await this.prisma.dish.findMany({ where: { active: true, category: { active: true } }, select: { slug: true, updatedAt: true }, orderBy: { sortOrder: "asc" } });

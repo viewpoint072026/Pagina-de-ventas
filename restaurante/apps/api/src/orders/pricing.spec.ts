@@ -1,4 +1,4 @@
-import { couponDiscount, couponIssue, deliveryFeeFor, pickModifiers, tipFor } from "./pricing";
+import { couponDiscount, couponIssue, deliveryFeeFor, matchOptions, pickModifiers, tipFor } from "./pricing";
 
 const groups = [
   { name: "Término", nameEn: "Doneness", minSelect: 1, maxSelect: 1, options: [{ id: "a", name: "Medio", nameEn: "Medium", priceDelta: 0 }, { id: "b", name: "Bien asado", nameEn: null, priceDelta: 0 }] },
@@ -14,6 +14,18 @@ describe("Precios del pedido", () => {
     expect(pickModifiers(groups, ["a", "c", "d", "e"]).invalid).toBe(true);
     expect(pickModifiers(groups, ["a", "zzz"]).invalid).toBe(true);
     expect(pickModifiers(groups, ["a", "c", "c"]).invalid).toBe(true);
+  });
+
+  it("volver a pedir: busca las opciones por nombre y completa lo obligatorio con lo que viene por defecto", () => {
+    const today = groups.map((g) => ({ ...g, options: g.options.map((o) => ({ ...o, isDefault: o.id === "a" })) }));
+    const ids = (before: [string, string][], gs = today) => {
+      const r = matchOptions(gs, before.map(([group, option]) => ({ group, option })));
+      return r && { ids: r.options.map((o) => o.id), changed: r.changed };
+    };
+    expect(ids([["Término", "Bien asado"], ["Adiciones", "Queso"]])).toEqual({ ids: ["b", "c"], changed: false });
+    expect(ids([["Término", "Bien asado"], ["Adiciones", "Piña"]])).toEqual({ ids: ["b"], changed: true });
+    expect(ids([["Término", "Azul"]])).toEqual({ ids: ["a"], changed: true });
+    expect(ids([["Término", "Azul"]], today.map((g) => ({ ...g, options: g.options.map((o) => ({ ...o, isDefault: false })) })))).toBeNull();
   });
 
   it("domicilio gratis desde el subtotal de la zona", () => {

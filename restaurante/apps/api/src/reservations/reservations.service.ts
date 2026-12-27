@@ -12,7 +12,7 @@ import {
   daySlots, durationFor, fits, hoursFor, HOLDS_TABLE, MAX_DAYS_AHEAD, MAX_PARTY_ONLINE, MIN_NOTICE_MIN, occupancy, slotMinutes, type Booking, type DayHours,
 } from "./availability";
 import type {
-  AdminReservationDto, AdminReservationUpdateDto, AdminWaitlistDto, AreaDto, AvailabilityQueryDto, ChangeReservationDto, CreateReservationDto, ManageDto, WaitlistDto,
+  AdminReservationDto, AdminReservationUpdateDto, AdminWaitlistDto, AreaDto, AvailabilityQueryDto, ChangeReservationDto, CreateReservationDto, ManageDto, MyChangeDto, WaitlistDto,
 } from "./dto";
 
 type Tx = Prisma.TransactionClient;
@@ -194,7 +194,17 @@ export class ReservationsService implements OnModuleInit, OnModuleDestroy {
 
   async change(dto: ChangeReservationDto) {
     const lang = dto.lang ?? "es";
-    const current = await this.byToken(dto, lang);
+    // El cliente conserva su enlace: el correo lleva el mismo token.
+    return this.applyChange(await this.byToken(dto, lang), dto, lang, dto.token);
+  }
+
+  /** Cambio desde la cuenta, sin el token del correo: la confirmación lleva un enlace nuevo. */
+  async changeMine(userId: string, code: string, dto: MyChangeDto) {
+    const lang = dto.lang ?? "es";
+    return this.applyChange(await this.ownedBy(userId, code, lang), dto, lang);
+  }
+
+  private async applyChange(current: ReservationFull, dto: MyChangeDto, lang: Lang, token?: string) {
     this.ensureModifiable(current, lang);
     const location = await this.prisma.location.findUnique({ where: { id: current.locationId }, include: { areas: true } });
     this.checkDateWindow(dto.date, lang);
@@ -206,21 +216,27 @@ export class ReservationsService implements OnModuleInit, OnModuleDestroy {
         include: { location: true, area: true },
       });
     });
-    // El cliente conserva su enlace: el correo lleva el mismo token.
-    void this.notify(updated, "reservationChanged", dto.token);
+    void this.notify(updated, "reservationChanged", token);
     return this.present(updated, lang);
   }
 
   async cancel(dto: ManageDto) {
     const lang = dto.lang ?? "es";
-    const r = await this.byToken(dto, lang);
+    return this.applyCancel(await this.byToken(dto, lang), lang);
+  }
+
+  async cancelMine(userId: string, code: string, lang: Lang) {
+    return this.applyCancel(await this.ownedBy(userId, code, lang), lang);
+  }
+
+  private async applyCancel(r: ReservationFull, lang: Lang) {
     this.ensureModifiable(r, lang);
     const updated = await this.prisma.reservation.update({ where: { id: r.id }, data: { status: "CANCELLED", cancelledAt: new Date() }, include: { location: true, area: true } });
     void this.notify(updated, "reservationCancelled", undefined, false);
     return this.present(updated, lang);
   }
 
-  /** Reservas del cliente con sesión (lo usará «Mis reservas» en la tarea 8). */
+  /** Reservas del cliente con sesión («Mis reservas»). */
   async mine(userId: string, lang: Lang) {
     const list = await this.prisma.reservation.findMany({ where: { userId }, orderBy: { startsAt: "desc" }, take: 50, include: { location: true, area: true } });
     return list.map((r) => this.present(r, lang));
@@ -568,6 +584,12 @@ export class ReservationsService implements OnModuleInit, OnModuleDestroy {
     const r = await this.prisma.reservation.findUnique({ where: { code: dto.code }, include: { location: true, area: true } });
     // Misma respuesta si no existe o el token no coincide: no se revela qué códigos son reales.
     if (!r || !safeEqualHex(r.manageTokenHash, sha256(dto.token))) throw new NotFoundException(m(lang, "No encontramos la reserva. Revisa el enlace del correo.", "We couldn't find that booking. Check the link in your email."));
+    return r;
+  }
+
+  private async ownedBy(userId: string, code: string, lang: Lang): Promise<ReservationFull> {
+    const r = await this.prisma.reservation.findFirst({ where: { code: code.toUpperCase(), userId }, include: { location: true, area: true } });
+    if (!r) throw new NotFoundException(m(lang, "No encontramos esa reserva en tu cuenta", "We couldn't find that booking in your account"));
     return r;
   }
 

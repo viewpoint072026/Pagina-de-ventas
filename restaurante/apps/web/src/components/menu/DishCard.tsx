@@ -5,6 +5,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { fill } from "@/i18n/dictionaries";
 import { cx, formatCop } from "@/lib/format";
 import { priceAt, TAG_KEY, type MenuDish } from "@/lib/menu";
+import { FavoriteButton } from "../account/FavoriteButton";
 import { DishTag } from "../ui/DishTag";
 import { HeartIcon } from "../icons";
 import { DishImage } from "./DishImage";
@@ -46,6 +47,7 @@ export function DishCard({ dish, location = null, variant = "row", priority }: {
               <HeartIcon className="h-3.5 w-3.5 fill-current" /> {t.tags.popular}
             </span>
           )}
+          <FavoriteButton slug={dish.slug} name={dish.name} className="absolute top-2 right-2 z-10" />
         </div>
         <div className="flex flex-1 flex-col p-5">
           <div className="flex items-start justify-between gap-3">
@@ -81,6 +83,7 @@ export function DishCard({ dish, location = null, variant = "row", priority }: {
       </div>
       <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-card bg-surface-2 sm:h-28 sm:w-28">
         <DishImage src={dish.image} alt="" sizes="112px" className="transition-transform duration-700 group-hover:scale-105" />
+        <FavoriteButton slug={dish.slug} name={dish.name} className="absolute top-0.5 right-0.5 z-10" />
       </div>
     </article>
   );

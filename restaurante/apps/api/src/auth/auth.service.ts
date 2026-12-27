@@ -207,7 +207,7 @@ export class AuthService {
 
   /**
    * Páginas de recuperación: los administradores usan las del panel (/admin/…); los clientes,
-   * las del sitio en su idioma (llegan con la cuenta del cliente, tarea 8).
+   * las del sitio en su idioma.
    */
   private accountPath(user: Pick<User, "role" | "locale">, page: "reset" | "forgot") {
     if (user.role === "ADMIN") return page === "reset" ? "/admin/restablecer" : "/admin/recuperar";

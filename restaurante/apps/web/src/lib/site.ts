@@ -158,8 +158,6 @@ export const UPCOMING_SECTIONS: { path: string; navKey: keyof Dictionary["nav"] 
   { path: "/sedes", navKey: "locations" },
   { path: "/contacto", navKey: "contact" },
   { path: "/preguntas-frecuentes", navKey: "faq" },
-  { path: "/cuenta", navKey: "account" },
-  { path: "/ingresar", navKey: "signIn" },
   { path: "/legal/terminos", navKey: "terms" },
   { path: "/legal/privacidad", navKey: "privacy" },
   { path: "/legal/habeas-data", navKey: "habeasData" },
