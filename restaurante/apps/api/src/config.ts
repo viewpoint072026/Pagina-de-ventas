@@ -38,6 +38,8 @@ export function loadConfig() {
     env,
     isProd,
     port,
+    /** Interfaz de red donde escucha la API. Vacío: todas. El instalador de Windows usa 127.0.0.1. */
+    host: process.env.HOST || undefined,
     webOrigins,
     /** URL pública del sitio: enlaces de correos y retornos de las pasarelas. */
     webUrl: trimSlash(process.env.PUBLIC_WEB_URL ?? webOrigins[0]),

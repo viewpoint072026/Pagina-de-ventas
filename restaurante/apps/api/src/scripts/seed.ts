@@ -15,6 +15,9 @@ import { CATEGORIES, COUPONS, DEMO_GUESTS, DISHES, EVENTS, GALLERY, LOCATIONS, R
 
 const prisma = new PrismaClient();
 
+/** Categorías de donde salen los platos de los pedidos de ejemplo. */
+const DEMO_ORDER_CATEGORIES = ["hamburguesas-y-bowls", "platos-fuertes", "menu-del-dia", "bebidas", "postres"];
+
 /** Pseudoaleatorio determinista para que el seed sea reproducible. */
 function rng(seed: string) {
   let h = 2166136261;
@@ -221,7 +224,7 @@ async function seedToday(client: PrismaClient, now: Date, locationIds: Map<strin
   });
 
   // Pedidos: hoy (varios estados) y los seis días anteriores (entregados) para la gráfica de ventas.
-  const dishes = await client.dish.findMany({ where: { isDemo: true, category: { slug: { in: ["hamburguesas-y-bowls", "platos-fuertes", "menu-del-dia", "bebidas", "postres"] } } } });
+  const dishes = await client.dish.findMany({ where: { isDemo: true, category: { slug: { in: DEMO_ORDER_CATEGORIES } } } });
   const zone = await client.deliveryZone.findFirst({ where: { locationId: main } });
   const methods: PaymentMethod[] = ["WOMPI", "COD", "MERCADOPAGO", "PAYU"];
   let n = 0;
@@ -287,6 +290,18 @@ async function seedToday(client: PrismaClient, now: Date, locationIds: Map<strin
       await makeOrder(at(bogotaDate(now, -d), pick(["08:30", "12:30", "13:10", "19:40", "20:15"])), "DELIVERED", r() > 0.4 ? "DELIVERY" : "PICKUP");
     }
   }
+}
+
+/**
+ * Pone al día solo la operación de ejemplo (reservas, lista de espera y pedidos demo), sin volver a crear
+ * los platos, eventos o reseñas que se hayan borrado desde el panel. Lo usa el instalador de Windows cada día.
+ */
+export async function refreshDemoDay(client: PrismaClient = prisma, now = new Date()) {
+  const main = await client.location.findUnique({ where: { slug: "chapinero" }, select: { id: true, isDemo: true, _count: { select: { areas: true } } } });
+  const dishes = await client.dish.count({ where: { isDemo: true, category: { slug: { in: DEMO_ORDER_CATEGORIES } } } });
+  if (!main?.isDemo || !main._count.areas || !dishes) return false;
+  await seedToday(client, now, new Map([["chapinero", main.id]]));
+  return true;
 }
 
 /** Borra el contenido demo. Lo que tiene historial real (pedidos o reservas de clientes) se conserva. */

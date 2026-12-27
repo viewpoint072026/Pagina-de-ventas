@@ -1,0 +1,34 @@
+# Arma y prueba en un Windows real el instalador local de Casa Leña (restaurante/instalador-windows).
+# El .exe queda como artefacto de la corrida.
+name: Instalador de Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: ["feat/restaurante-instalador-*"]
+    paths: ["restaurante/instalador-windows/**", ".github/workflows/instalador-windows.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: restaurante
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: restaurante/package-lock.json }
+      - run: npm ci
+      - name: Inno Setup
+        run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - run: ./instalador-windows/construir.ps1
+      - uses: actions/upload-artifact@v4
+        with: { name: Instalar-Casa-Lena, path: restaurante/instalador-windows/salida/*.exe, compression-level: 0, retention-days: 30 }
+      - run: ./instalador-windows/prueba.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: capturas, path: restaurante/instalador-windows/capturas/*.png, if-no-files-found: ignore }
