@@ -308,21 +308,45 @@ export class GiftCardsService implements OnModuleInit, OnModuleDestroy {
     return this.get(active.id);
   }
 
-  /** Consumo en el restaurante: descuenta del saldo. También lo usará el checkout de pedidos (tarea 5). */
+  /** Consumo en el restaurante: descuenta del saldo. */
   async redeem(id: string, dto: GiftCardRedeemDto, actorId?: string) {
-    return this.prisma.$transaction(async (tx) => {
-      const card = await tx.giftCard.findUnique({ where: { id } });
-      if (!card) throw new NotFoundException("Tarjeta no encontrada");
-      if (card.status !== "ACTIVE") throw new BadRequestException(card.status === "REDEEMED" ? "La tarjeta ya no tiene saldo" : "La tarjeta no está activa");
-      if (card.expiresAt && card.expiresAt <= new Date()) throw new BadRequestException("La tarjeta está vencida");
-      if (dto.amount > card.balance) throw new BadRequestException(`El saldo disponible es ${formatCop(card.balance)}`);
-      const balance = card.balance - dto.amount;
-      // updateMany con el saldo leído: si dos cajas cobran a la vez, solo una pasa.
-      const { count } = await tx.giftCard.updateMany({ where: { id, balance: card.balance }, data: { balance, status: balance === 0 ? "REDEEMED" : "ACTIVE" } });
-      if (count !== 1) throw new BadRequestException("El saldo cambió mientras tanto. Vuelve a intentarlo.");
-      await tx.giftCardTransaction.create({ data: { giftCardId: id, amount: -dto.amount, balance, note: dto.note ?? "Consumo en el restaurante", actorId } });
-      return { balance };
-    }).then(() => this.get(id));
+    await this.prisma.$transaction((tx) => this.redeemIn(tx, { id }, dto.amount, dto.note ?? "Consumo en el restaurante", actorId));
+    return this.get(id);
+  }
+
+  /** Descuenta del saldo dentro de una transacción ya abierta (lo usa el checkout de pedidos). */
+  async redeemIn(tx: Prisma.TransactionClient, where: { id: string } | { code: string }, amount: number, note: string, actorId?: string) {
+    const card = await tx.giftCard.findUnique({ where });
+    if (!card) throw new NotFoundException("Tarjeta no encontrada");
+    if (card.status !== "ACTIVE") throw new BadRequestException(card.status === "REDEEMED" ? "La tarjeta ya no tiene saldo" : "La tarjeta no está activa");
+    if (card.expiresAt && card.expiresAt <= new Date()) throw new BadRequestException("La tarjeta está vencida");
+    if (amount > card.balance) throw new BadRequestException(`El saldo disponible es ${formatCop(card.balance)}`);
+    const balance = card.balance - amount;
+    // updateMany con el saldo leído: si dos cajas cobran a la vez, solo una pasa.
+    const { count } = await tx.giftCard.updateMany({ where: { id: card.id, balance: card.balance }, data: { balance, status: balance === 0 ? "REDEEMED" : "ACTIVE" } });
+    if (count !== 1) throw new BadRequestException("El saldo cambió mientras tanto. Vuelve a intentarlo.");
+    await tx.giftCardTransaction.create({ data: { giftCardId: card.id, amount: -amount, balance, note, actorId } });
+    return { balance };
+  }
+
+  /** Devuelve al saldo lo que se usó en un pedido cancelado. Una tarjeta anulada no se recarga. */
+  async restoreIn(tx: Prisma.TransactionClient, code: string, amount: number, note: string, actorId?: string) {
+    const { count } = await tx.giftCard.updateMany({ where: { code, status: { in: ["ACTIVE", "REDEEMED"] } }, data: { balance: { increment: amount }, status: "ACTIVE" } });
+    if (count !== 1) {
+      this.logger.warn(`No se pudo devolver ${formatCop(amount)} a la tarjeta ${mask(code)}: está anulada o ya no existe`);
+      return false;
+    }
+    const card = await tx.giftCard.findUniqueOrThrow({ where: { code } });
+    await tx.giftCardTransaction.create({ data: { giftCardId: card.id, amount, balance: card.balance, note, actorId } });
+    return true;
+  }
+
+  /** Tarjeta utilizable para pagar un pedido, o null si no existe, no está activa o venció. */
+  async usable(rawCode: string) {
+    const code = normalizeCode(rawCode);
+    const card = code ? await this.prisma.giftCard.findUnique({ where: { code } }) : null;
+    if (!card || card.status !== "ACTIVE" || card.balance <= 0 || (card.expiresAt && card.expiresAt <= new Date())) return null;
+    return { code: card.code, masked: mask(card.code), balance: card.balance };
   }
 
   async cancel(id: string, actorId: string) {

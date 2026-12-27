@@ -52,6 +52,8 @@ export const ChatIcon = base(<path d="M4 5.5h16v11H9l-5 4v-15Z" />);
 export const LogoutIcon = base(<><path d="M15 4h4v16h-4" /><path d="M10 8l-4 4 4 4" /><path d="M6 12h10" /></>);
 export const CheckIcon = base(<path d="m5 12.5 4.5 4.5L19 7.5" />);
 export const PlusIcon = base(<><path d="M12 5v14" /><path d="M5 12h14" /></>);
+export const PercentIcon = base(<><path d="M19 5 5 19" /><circle cx="7" cy="7" r="2.5" /><circle cx="17" cy="17" r="2.5" /></>);
+export const MinusIcon = base(<path d="M5 12h14" />);
 export const TrashIcon = base(<><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6 7l1 13h10l1-13" /></>);
 export const ExternalIcon = base(<><path d="M14 4h6v6" /><path d="M20 4 11 13" /><path d="M18 14v6H4V6h6" /></>);
 export const SearchIcon = base(<><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></>);

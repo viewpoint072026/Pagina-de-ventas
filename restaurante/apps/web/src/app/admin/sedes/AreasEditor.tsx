@@ -58,7 +58,7 @@ export function AreasEditor({ locationId, areas, onChange, notify }: { locationI
 
   const form = (
     <form
-      className="grid gap-3 rounded-btn border border-line bg-surface-2/50 p-3 sm:grid-cols-2"
+      className="grid gap-3 rounded-card border border-line bg-surface-2/50 p-3 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
         void save();

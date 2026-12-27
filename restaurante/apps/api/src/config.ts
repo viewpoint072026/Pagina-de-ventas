@@ -84,7 +84,13 @@ export function loadPaymentsConfig(env: string) {
       /** Tope por inscripción para pagar en el restaurante (COP). */
       maxTotal: Number(process.env.PAYMENT_PAY_AT_VENUE_MAX_TOTAL ?? 600_000),
     },
-    /** Minutos que se aparta un cupo mientras la persona paga en línea. */
+    /** Pedidos contra entrega (o al recoger): se pagan en efectivo o datáfono. */
+    cod: {
+      enabled: (process.env.PAYMENT_COD_ENABLED ?? "true") === "true",
+      /** Tope por pedido para pagar contra entrega (COP). */
+      maxTotal: Number(process.env.PAYMENT_COD_MAX_TOTAL ?? 300_000),
+    },
+    /** Minutos que se aparta un cupo o un pedido mientras la persona paga en línea. */
     holdMinutes: Number(process.env.PAYMENT_HOLD_MINUTES ?? 30),
     wompi: {
       publicKey: process.env.WOMPI_PUBLIC_KEY ?? "",

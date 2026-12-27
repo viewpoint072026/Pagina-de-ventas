@@ -14,6 +14,7 @@ import { MenuModule } from "./menu/menu.module";
 import { PaymentsModule } from "./payments/payments.module";
 import { EventsModule } from "./events/events.module";
 import { GiftCardsModule } from "./gift-cards/gift-cards.module";
+import { OrdersModule } from "./orders/orders.module";
 
 @Global()
 @Module({ providers: [{ provide: CONFIG, useFactory: loadConfig }], exports: [CONFIG] })
@@ -37,6 +38,7 @@ class ConfigModule {}
     PaymentsModule,
     EventsModule,
     GiftCardsModule,
+    OrdersModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

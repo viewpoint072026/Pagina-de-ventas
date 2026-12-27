@@ -66,7 +66,7 @@ export type DishDetail = Omit<MenuDish, "popular" | "hasOptions"> & {
   updatedAt: string;
   category: { slug: string; name: string };
   availableAt: { slug: string; name: string }[];
-  modifierGroups: { name: string; minSelect: number; maxSelect: number; options: { name: string; priceDelta: number; isDefault: boolean }[] }[];
+  modifierGroups: { id: string; name: string; minSelect: number; maxSelect: number; options: { id: string; name: string; priceDelta: number; isDefault: boolean }[] }[];
   related: Omit<MenuDish, "popular" | "hasOptions">[];
 };
 

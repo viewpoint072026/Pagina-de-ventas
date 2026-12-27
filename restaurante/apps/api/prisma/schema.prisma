@@ -535,15 +535,15 @@ model DeliveryZone {
 }
 
 model Order {
-  id                    String        @id @default(uuid()) @db.Uuid
-  number                String        @unique
+  id                    String         @id @default(uuid()) @db.Uuid
+  number                String         @unique
   /// Secreto para seguir el pedido sin sesión.
   accessTokenHash       String
   type                  OrderType
-  locationId            String        @db.Uuid
-  location              Location      @relation(fields: [locationId], references: [id])
-  userId                String?       @db.Uuid
-  user                  User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  locationId            String         @db.Uuid
+  location              Location       @relation(fields: [locationId], references: [id])
+  userId                String?        @db.Uuid
+  user                  User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
   name                  String
   email                 String
   phone                 String
@@ -552,29 +552,43 @@ model Order {
   line2                 String?
   neighborhood          String?
   city                  String?
-  deliveryZoneId        String?       @db.Uuid
-  deliveryZone          DeliveryZone? @relation(fields: [deliveryZoneId], references: [id], onDelete: SetNull)
+  deliveryZoneId        String?        @db.Uuid
+  deliveryZone          DeliveryZone?  @relation(fields: [deliveryZoneId], references: [id], onDelete: SetNull)
   notes                 String?
   /// Pedido programado (null = lo antes posible).
   scheduledFor          DateTime?
   subtotal              Int
-  deliveryFee           Int           @default(0)
-  discount              Int           @default(0)
-  tip                   Int           @default(0)
+  deliveryFee           Int            @default(0)
+  discount              Int            @default(0)
+  tip                   Int            @default(0)
   total                 Int
   couponCode            String?
   giftCardCode          String?
-  status                OrderStatus   @default(PENDING_PAYMENT)
-  paymentMethod         PaymentMethod
-  paymentStatus         PaymentStatus @default(PENDING)
-  paymentReference      String        @unique
+  /// Parte del total pagada con la tarjeta de regalo. Por cobrar = total − giftCardAmount.
+  giftCardAmount        Int            @default(0)
+  status                OrderStatus    @default(PENDING_PAYMENT)
+  /// null = la tarjeta de regalo cubrió todo el pedido.
+  paymentMethod         PaymentMethod?
+  paymentStatus         PaymentStatus  @default(PENDING)
+  paymentReference      String         @unique
+  /// Intentos de pago en línea: cada reintento viaja con su propia referencia (PD-…-2, PD-…-3).
+  paymentAttempts       Int            @default(1)
   providerTransactionId String?
-  locale                String        @default("es")
+  /// Un pedido sin pagar se cancela solo después de esta hora.
+  holdUntil             DateTime?
+  paidAt                DateTime?
+  /// Hora prometida de entrega o de recogida.
+  estimatedAt           DateTime?
+  cancelledAt           DateTime?
+  cancelReason          String?
+  /// Evita pedidos dobles si el navegador repite el envío.
+  idempotencyKey        String?        @unique
+  locale                String         @default("es")
   /// Pedido armado en la web y enviado por WhatsApp.
-  viaWhatsapp           Boolean       @default(false)
-  isDemo                Boolean       @default(false)
-  createdAt             DateTime      @default(now())
-  updatedAt             DateTime      @updatedAt
+  viaWhatsapp           Boolean        @default(false)
+  isDemo                Boolean        @default(false)
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
 
   items  OrderItem[]
   events OrderEvent[]
@@ -591,8 +605,9 @@ model OrderItem {
   dishId    String? @db.Uuid
   dishSlug  String
   name      String
+  nameEn    String?
   image     String?
-  /// Modificadores elegidos: [{ group, option, priceDelta }].
+  /// Modificadores elegidos: [{ group, groupEn, option, optionEn, priceDelta }].
   modifiers Json    @default("[]")
   /// «Sin cebolla», «bien cocido»…
   notes     String?
@@ -658,28 +673,28 @@ enum RegistrationStatus {
 }
 
 model EventRegistration {
-  id               String             @id @default(uuid()) @db.Uuid
-  code             String             @unique
-  eventId          String             @db.Uuid
-  event            Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  userId           String?            @db.Uuid
-  user             User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
-  name             String
-  email            String
-  phone            String
-  seats            Int
-  total            Int
-  status           RegistrationStatus @default(PENDING_PAYMENT)
-  paymentMethod    PaymentMethod?
-  paymentReference String?            @unique
+  id                    String             @id @default(uuid()) @db.Uuid
+  code                  String             @unique
+  eventId               String             @db.Uuid
+  event                 Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId                String?            @db.Uuid
+  user                  User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name                  String
+  email                 String
+  phone                 String
+  seats                 Int
+  total                 Int
+  status                RegistrationStatus @default(PENDING_PAYMENT)
+  paymentMethod         PaymentMethod?
+  paymentReference      String?            @unique
   /// Id de la transacción en la pasarela (para consultar el estado al volver del pago).
   providerTransactionId String?
   /// Los cupos con pago en línea se apartan hasta esta hora; después se liberan.
-  holdUntil        DateTime?
-  paidAt           DateTime?
-  cancelledAt      DateTime?
-  locale           String             @default("es")
-  createdAt        DateTime           @default(now())
+  holdUntil             DateTime?
+  paidAt                DateTime?
+  cancelledAt           DateTime?
+  locale                String             @default("es")
+  createdAt             DateTime           @default(now())
 
   @@index([eventId])
 }
@@ -790,22 +805,24 @@ enum CouponType {
 }
 
 model Coupon {
-  id          String     @id @default(uuid()) @db.Uuid
-  code        String     @unique
-  description String?
-  type        CouponType
+  id             String     @id @default(uuid()) @db.Uuid
+  code           String     @unique
+  description    String?
+  type           CouponType
   /// Porcentaje (1-90), valor fijo en COP o 0 para domicilio gratis.
-  value       Int
-  minSubtotal Int        @default(0)
+  value          Int
+  minSubtotal    Int        @default(0)
   /// Solo para domicilio o para recoger (null = ambos).
-  orderType   OrderType?
-  maxUses     Int?
-  usedCount   Int        @default(0)
-  startsAt    DateTime?
-  endsAt      DateTime?
-  active      Boolean    @default(true)
-  isDemo      Boolean    @default(false)
-  createdAt   DateTime   @default(now())
+  orderType      OrderType?
+  maxUses        Int?
+  usedCount      Int        @default(0)
+  /// Solo para el primer pedido de cada cliente (por correo o celular).
+  firstOrderOnly Boolean    @default(false)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  active         Boolean    @default(true)
+  isDemo         Boolean    @default(false)
+  createdAt      DateTime   @default(now())
 }
 
 enum GiftCardStatus {
@@ -816,30 +833,30 @@ enum GiftCardStatus {
 }
 
 model GiftCard {
-  id               String         @id @default(uuid()) @db.Uuid
-  code             String         @unique
-  initialAmount    Int
-  balance          Int
-  purchaserName    String
-  purchaserEmail   String
-  recipientName    String
-  recipientEmail   String?
-  message          String?
-  status           GiftCardStatus @default(PENDING_PAYMENT)
-  paymentMethod    PaymentMethod?
-  paymentReference String?        @unique
+  id                    String         @id @default(uuid()) @db.Uuid
+  code                  String         @unique
+  initialAmount         Int
+  balance               Int
+  purchaserName         String
+  purchaserEmail        String
+  recipientName         String
+  recipientEmail        String?
+  message               String?
+  status                GiftCardStatus @default(PENDING_PAYMENT)
+  paymentMethod         PaymentMethod?
+  paymentReference      String?        @unique
   providerTransactionId String?
   /// Fecha de envío al destinatario (null = al pagar).
-  sendAt           DateTime?
-  deliveredAt      DateTime?
-  paidAt           DateTime?
+  sendAt                DateTime?
+  deliveredAt           DateTime?
+  paidAt                DateTime?
   /// Mínimo un año desde la activación (Circular Única de la SIC, numeral 2.18.3.2).
-  expiresAt        DateTime?
-  locale           String         @default("es")
+  expiresAt             DateTime?
+  locale                String         @default("es")
   /// Vendida en el restaurante y registrada desde el panel.
-  issuedByAdmin    Boolean        @default(false)
-  isDemo           Boolean        @default(false)
-  createdAt        DateTime       @default(now())
+  issuedByAdmin         Boolean        @default(false)
+  isDemo                Boolean        @default(false)
+  createdAt             DateTime       @default(now())
 
   transactions GiftCardTransaction[]
 

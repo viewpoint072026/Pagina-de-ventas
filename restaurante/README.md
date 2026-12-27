@@ -18,8 +18,9 @@ Es la misma tecnología de la tienda Cami y Nick, en un monorepo propio (npm wor
 | 3. Menú digital | ✅ |
 | 4. Reservas y lista de espera | ✅ |
 | 6. Eventos, eventos privados y tarjetas de regalo | ✅ |
+| 5. Pedidos a domicilio y para recoger | ✅ |
 | 7. Contenido de marca | ✅ |
-| 5 y 8 a 10 | Pendientes (ver el plan) |
+| 8 a 10 | Pendientes (ver el plan) |
 
 Las secciones que todavía no existen (menú, reservas, pedidos, eventos, cuenta…) muestran «Próximamente» para que la navegación funcione desde ya.
 
@@ -114,6 +115,37 @@ Convenciones: precios en COP como enteros; textos traducibles con el campo en es
 
 **Panel** `/admin/reservas`: selector de sede y fecha, buscador, totales del día, agenda con llamada y WhatsApp a un toque y botones de estado, mover o cancelar (con o sin correo), ocupación por franja y zona, calendario del mes con la carga de cada día, lista de espera con «Hay cupo», y formularios para reservas por teléfono y para la lista de espera. Se actualiza solo cada minuto. Las zonas del salón se editan en cada sede (`/admin/sedes/…`).
 
+## Pedidos a domicilio y para recoger (tarea 5)
+
+**Sitio** (ES · EN)
+
+- `/pedidos` · `/en/order`: domicilio o recoger, sede, carta con opciones por plato y el pedido siempre a la vista. `?plato=<slug>` abre ese plato (lo usa el botón Ordenar de su ficha) y `?sede=<slug>` elige la sede. El carrito vive en el navegador (`localStorage`), sin cuenta.
+- `/pedidos/pagar` · `/en/order/checkout`: barrio y dirección, lo antes posible o programado, datos, propina voluntaria (sin preseleccionar), cupón, tarjeta de regalo y medio de pago. También arma el resumen para enviarlo por WhatsApp; ese camino no crea un pedido en el panel.
+- `/pedidos/seguimiento?pedido=&token=` · `/en/order/tracking`: enlace privado que llega por correo. Muestra el avance, permite reintentar el pago o cambiar de medio, y cancelar antes de que la cocina empiece.
+
+**Reglas**
+
+- **Los valores los calcula siempre la API** (`src/orders/pricing.ts`). Al confirmar, el sitio envía el total que vio el cliente; si algo cambió, responde 409 y se vuelve a mostrar antes de cobrar. Una llave de idempotencia evita pedidos dobles.
+- **Horarios:** solo se puede pedir para horas en que la sede está abierta (incluye festivos y cierres) y cada plato, para el horario en que se sirve.
+- **Pago:** en línea, el pedido entra a la cocina cuando la pasarela confirma con una notificación firmada; si no se paga en `PAYMENT_HOLD_MINUTES`, se cancela solo y devuelve el cupón y el saldo de la tarjeta. Contra entrega va hasta `PAYMENT_COD_MAX_TOTAL` (300.000 por defecto) y se apaga con `PAYMENT_COD_ENABLED=false`.
+- **Pago tardío:** si llega cuando el pedido ya se canceló, aparece en «Pagos por resolver» para reactivarlo o devolver el dinero.
+- **Reembolsos:** se hacen en el panel de la pasarela y aquí se registran. La página no mueve dinero de vuelta.
+
+| Ruta | Quién | Qué hace |
+| --- | --- | --- |
+| `GET /orders/options`, `GET /orders/slots?location=&type=&zoneId=` | Público | Sedes, zonas y medios de pago · horas disponibles. |
+| `POST /orders/quote` | Público | Cotiza y explica lo que impide pedir (mínimo, horario, agotado, cupón…). |
+| `POST /orders` | Público (sesión opcional) | Crea el pedido; responde número, token y acción de pago. |
+| `GET /orders/:number?token=`, `POST /orders/:number/pay · cancel?token=` | Número + token | Seguimiento, reintento de pago y cancelación. |
+| `GET /me/orders` | Sesión | Pedidos del cliente (para la tarea 8). |
+| `GET /admin/orders/board`, `GET /admin/orders`, `GET /admin/orders/:id`, `PATCH /admin/orders/:id/status` | Admin | Tablero, historial, detalle y cambio de estado. |
+| `POST /admin/locations/:id/delivery-zones`, `PUT · DELETE /admin/delivery-zones/:id` | Admin | Zonas de domicilio. |
+| `GET · POST /admin/coupons`, `PUT · DELETE /admin/coupons/:id` | Admin | Cupones: porcentaje, valor fijo o domicilio gratis. Uno usado se desactiva, no se borra. |
+
+**Panel:** `/admin/pedidos` (columnas por estado, programados, pagos por resolver, aviso sonoro opcional, historial con búsqueda; se consulta cada 8 segundos) y `/admin/cupones`.
+
+**Correos** (`apps/api/src/mail/order-templates.ts`): pedido recibido, listo o en camino, cancelado, y aviso interno al restaurante.
+
 ## Eventos, eventos privados y tarjetas de regalo (tarea 6)
 
 **Sitio**
@@ -128,9 +160,9 @@ Convenciones: precios en COP como enteros; textos traducibles con el campo en es
 **Reglas**
 
 - **Cupos sin sobreventa:** al inscribir se bloquea la fila del evento (`SELECT … FOR UPDATE`), así que dos personas no se quedan con el último cupo. Un pago en línea aparta los cupos 30 minutos (`PAYMENT_HOLD_MINUTES`); si no se confirma, se liberan solos.
-- **Pagos:** los adaptadores de la tienda (Wompi, Mercado Pago, PayU) viven ahora en `apps/api/src/payments` y cobran un `Charge` genérico. Cada módulo registra el prefijo de sus referencias (`EV-` eventos, `GC-` tarjetas; la tarea 5 agrega los pedidos) y `POST /payments/webhooks/:pasarela` valida la firma y el monto antes de entregar la notificación. Ninguna pasarela simula pagos: sin credenciales no se ofrece.
+- **Pagos:** los adaptadores de la tienda (Wompi, Mercado Pago, PayU) viven ahora en `apps/api/src/payments` y cobran un `Charge` genérico. Cada módulo registra el prefijo de sus referencias (`EV-` eventos, `GC-` tarjetas, `PD-` pedidos) y `POST /payments/webhooks/:pasarela` valida la firma y el monto antes de entregar la notificación. Ninguna pasarela simula pagos: sin credenciales no se ofrece.
 - **Enlaces privados sin cuenta:** el token de inscripciones y compras es un HMAC del código con `JWT_ACCESS_SECRET`; no se guarda y se puede volver a generar para los correos.
-- **Tarjetas de regalo:** vigencia de un año desde la activación (la SIC exige mínimo un año, Circular Única numeral 2.18.3.2), se usan en varias visitas hasta agotar el saldo, el código tiene ≈60 bits y la consulta de saldo está limitada a 8 por minuto. Los envíos programados se revisan cada 10 minutos. `GiftCardsService.redeem` queda listo para que el checkout de pedidos (tarea 5) descuente saldo.
+- **Tarjetas de regalo:** vigencia de un año desde la activación (la SIC exige mínimo un año, Circular Única numeral 2.18.3.2), se usan en varias visitas hasta agotar el saldo, el código tiene ≈60 bits y la consulta de saldo está limitada a 8 por minuto. Los envíos programados se revisan cada 10 minutos. Los pedidos descuentan el saldo en la misma transacción (`redeemIn`).
 - Si en la configuración se apagan los eventos o las tarjetas de regalo, sus páginas y rutas responden 404.
 
 | Ruta | Quién | Qué hace |
@@ -157,12 +189,12 @@ Solo cuentas con rol ADMIN (la API también lo exige). El panel tiene su propia 
 - **Resumen del día**: indicadores, próximas reservas, pedidos en curso, ventas de 7 días, eventos y agotados.
 - **Configuración**: tipo de restaurante (cambia el tema del sitio), nombre, logo, eslogan y descripción bilingües, contacto, redes, enlace de reseñas de Google, módulos activos, propina sugerida y datos legales.
 - **Reservas**: agenda del día, ocupación, calendario y lista de espera (ver «Reservas»).
-- **Sedes y horarios**: datos de cada sede, horario con varios turnos por día, festivos y cierres, y zonas del salón para las reservas; zonas de domicilio en lectura (se editan en la tarea 5).
+- **Sedes y horarios**: datos de cada sede, horario con varios turnos por día, festivos y cierres, y zonas del salón para las reservas, y zonas de domicilio (barrios, costo, mínimo, valor desde el que es gratis y tiempo).
 - **Usuarios**.
 - **Menú** (tarea 3, ver abajo).
 - **Eventos** y **Tarjetas de regalo** (ver la tarea 6).
+- **Pedidos** y **Cupones** (ver la tarea 5).
 - **Reseñas, galería, equipo, mensajes y boletín** (tarea 7, ver «Contenido de marca»).
-- Pedidos aparece en el menú marcado con la tarea que lo trae.
 
 El sitio lee la configuración de la API (`src/lib/site-server.ts`) y la guarda un minuto (ISR): los cambios del panel aparecen en máximo un minuto. Si la API no responde, usa los datos de demostración para no caerse.
 

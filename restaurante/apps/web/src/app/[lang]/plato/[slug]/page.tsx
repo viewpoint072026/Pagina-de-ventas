@@ -95,7 +95,7 @@ export default async function DishPage({ params }: Props) {
 
           <div className="mt-8 flex flex-wrap gap-3">
             {canOrder && !dish.soldOut && (
-              <Link href={localizePath("/pedidos", lang)} className="btn-primary">
+              <Link href={`${localizePath("/pedidos", lang)}?plato=${dish.slug}`} className="btn-primary">
                 <BagIcon className="h-4 w-4" /> {t.menu.orderThis}
               </Link>
             )}

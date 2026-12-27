@@ -15,6 +15,8 @@ export const SEGMENTS_EN: Record<string, string> = {
   reservas: "reservations",
   gestionar: "manage",
   pedidos: "order",
+  pagar: "checkout",
+  seguimiento: "tracking",
   eventos: "events",
   "eventos-privados": "private-events",
   nosotros: "about",

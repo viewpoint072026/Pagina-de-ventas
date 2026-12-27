@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  BagIcon, BookIcon, GiftIcon, CalendarIcon, ChartIcon, ChatIcon, CloseIcon, ExternalIcon, FlameIcon, ImageIcon, LogoutIcon, MenuIcon, SettingsIcon, StarIcon, StoreIcon, TicketIcon, UsersIcon,
+  BagIcon, BookIcon, GiftIcon, CalendarIcon, ChartIcon, ChatIcon, CloseIcon, ExternalIcon, FlameIcon, ImageIcon, LogoutIcon, MenuIcon, PercentIcon, SettingsIcon, StarIcon, StoreIcon, TicketIcon, UsersIcon,
 } from "@/components/icons";
 import { cx } from "@/lib/format";
 import { useAuth } from "./auth";
@@ -18,7 +18,7 @@ const NAV: { title: string; items: NavItem[] }[] = [
     items: [
       { href: "/admin", label: "Resumen del día", icon: ChartIcon },
       { href: "/admin/reservas", label: "Reservas", icon: CalendarIcon },
-      { href: "/admin/pedidos", label: "Pedidos", icon: BagIcon, task: 5 },
+      { href: "/admin/pedidos", label: "Pedidos", icon: BagIcon },
       { href: "/admin/mensajes", label: "Mensajes y boletín", icon: ChatIcon },
     ],
   },
@@ -28,6 +28,7 @@ const NAV: { title: string; items: NavItem[] }[] = [
       { href: "/admin/menu", label: "Menú", icon: BookIcon },
       { href: "/admin/eventos", label: "Eventos", icon: TicketIcon },
       { href: "/admin/tarjetas-regalo", label: "Tarjetas de regalo", icon: GiftIcon },
+      { href: "/admin/cupones", label: "Cupones", icon: PercentIcon },
       { href: "/admin/resenas", label: "Reseñas", icon: StarIcon },
       { href: "/admin/galeria", label: "Galería", icon: ImageIcon },
       { href: "/admin/equipo", label: "Equipo", icon: FlameIcon },
