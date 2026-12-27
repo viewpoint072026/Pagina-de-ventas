@@ -21,9 +21,8 @@ Es la misma tecnología de la tienda Cami y Nick, en un monorepo propio (npm wor
 | 5. Pedidos a domicilio y para recoger | ✅ |
 | 7. Contenido de marca | ✅ |
 | 8. Cuenta del cliente | ✅ |
-| 9 y 10 | Pendientes (ver el plan) |
-
-Las secciones que todavía no existen (menú, reservas, pedidos, eventos, cuenta…) muestran «Próximamente» para que la navegación funcione desde ya.
+| 9. SEO, rendimiento y accesibilidad | ✅ |
+| 10. Pruebas finales, documentación y despliegue | Pendiente (ver el plan) |
 
 ## Puesta en marcha (desarrollo)
 
@@ -203,6 +202,29 @@ Convenciones: precios en COP como enteros; textos traducibles con el campo en es
 | `PATCH /me` | Datos de la cuenta. El correo no se cambia en línea. |
 | `GET · POST /me/addresses`, `PUT · DELETE /me/addresses/:id` | Direcciones. |
 | `GET /me/favorites?lang=`, `GET /me/favorites/slugs`, `PUT · DELETE /me/favorites/:slug` | Platos favoritos que siguen en la carta. |
+
+## SEO, rendimiento y accesibilidad (tarea 9)
+
+**SEO**
+
+- **Metadatos:** toda página que se indexa usa `pageMetadata` (`apps/web/src/lib/seo.ts`): título, descripción, enlace canónico, `hreflang` (con `x-default`) y vista previa al compartir. Sin foto propia se usa `SHARE_IMAGE` (`src/lib/images.ts`). Van siempre en el `<head>` del primer envío (`htmlLimitedBots`).
+- **Datos estructurados:** `Restaurant` en el inicio (sede principal) y en `/sedes` (todas), con dirección, coordenadas, horario, festivos, tipos de cocina, rango de precios calculado de la carta y enlace de reservas; `WebSite` en el inicio; `Menu` y `MenuItem` en la carta; `Event`, `FAQPage` y `BreadcrumbList` en sus páginas. No se marca la calificación promedio porque Google no admite reseñas que un negocio publica sobre sí mismo. Se revisan con la [prueba de resultados enriquecidos](https://search.google.com/test/rich-results).
+- **Tipos de cocina:** se escriben en `/admin/configuracion`, separados por comas.
+- **Sitemap** (`/sitemap.xml`): páginas, platos y eventos publicados en los dos idiomas; omite los módulos apagados y se actualiza solo.
+- **Al publicar:** `NEXT_PUBLIC_SITE_URL` debe ser el dominio real al construir la imagen (canónicos, sitemap y vista previa salen de ahí); luego se envía el sitemap en Google Search Console.
+
+**Rendimiento**
+
+- Fotos en AVIF o WebP, guardadas un mes; la principal de cada página se pide con prioridad alta.
+- Fraunces sin el eje `SOFT`, que no se usaba: 67 KB en lugar de 120.
+- Los textos que solo usa el servidor no viajan al navegador (`src/i18n/client.ts`). TypeScript avisa si un componente de cliente necesita uno.
+
+**Accesibilidad**
+
+- Contraste AA en los cuatro temas. `highlight` es para texto sobre franjas oscuras; sobre fondo claro se usa `primary`.
+- Las tarjetas que son un enlace completo usan `card-link`, que dibuja el foco del teclado en toda la tarjeta.
+- El menú móvil retiene el foco mientras está abierto y lo devuelve al botón al cerrarlo.
+- Un plato agotado se distingue por la foto apagada y la etiqueta, sin bajar el contraste del texto.
 
 ## Panel `/admin`
 

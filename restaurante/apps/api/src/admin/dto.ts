@@ -29,6 +29,12 @@ export class SettingsDto {
   @Transform(emptyToNull) @IsOptional() @IsString() @MaxLength(600)
   descriptionEn?: string | null;
 
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(120, { message: "Tipos de cocina: máximo 120 caracteres" })
+  cuisine?: string;
+
+  @Transform(emptyToNull) @IsOptional() @IsString() @MaxLength(120)
+  cuisineEn?: string | null;
+
   @IsIn(RESTAURANT_TYPES, { message: "Tipo de restaurante inválido" })
   type: (typeof RESTAURANT_TYPES)[number];
 

@@ -5,14 +5,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { ConsentCheck, FormError, FormField } from "@/components/events/ui";
-import type { Dictionary } from "@/i18n/dictionaries";
+import type { ClientDictionary } from "@/i18n/client";
 import { useI18n } from "@/i18n/I18nProvider";
 import { PASSWORD_RULE, safeNext } from "@/lib/account";
 import { api, ApiError } from "@/lib/api";
 import { PHONE_RULE } from "@/lib/reservations";
 
 /** Los mensajes de sesión de la API están en español: aquí se traducen por su código. */
-export function authError(e: unknown, t: Dictionary, on401: string): string {
+export function authError(e: unknown, t: ClientDictionary, on401: string): string {
   const x = t.account.auth.errors;
   const status = e instanceof ApiError ? e.status : -1;
   return ({ 401: on401, 403: x.locked, 409: x.exists, 429: x.tooMany } as Record<number, string>)[status] ?? x.generic;

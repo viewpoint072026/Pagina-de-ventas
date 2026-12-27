@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { MenuUnavailable } from "@/components/menu/MenuUnavailable";
 import { OrderBuilder } from "@/components/orders/OrderBuilder";
 import { OrdersClosed } from "@/components/orders/OrdersClosed";
-import { alternates, resolveLocale } from "@/i18n/server";
+import { resolveLocale } from "@/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 import { getMenu } from "@/lib/menu-server";
 import { getOrderOptions } from "@/lib/orders-server";
 import { getSite } from "@/lib/site-server";
@@ -13,7 +14,7 @@ type Props = { params: Promise<{ lang: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, t } = await resolveLocale(params);
-  return { title: t.orders.metaTitle, description: t.orders.metaDescription, alternates: alternates("/pedidos", lang) };
+  return pageMetadata(lang, { path: "/pedidos", title: t.orders.metaTitle, description: t.orders.metaDescription });
 }
 
 /** Pedidos a domicilio y para recoger: la carta con carrito. */

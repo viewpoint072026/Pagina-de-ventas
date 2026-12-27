@@ -22,8 +22,7 @@ export function useMainActions() {
 
 /** true en la carta para pedir y en el pago: ahí la barra móvil es la del pedido. */
 export function useOrdering(): boolean {
-  // En el servidor la ruta llega con el idioma por defecto (/es/pedidos) y en el navegador sin él.
-  const path = parsePublicPath((usePathname() ?? "/").replace(/^\/es(?=\/|$)/, "")).internalPath;
+  const path = parsePublicPath(usePathname() ?? "/").internalPath;
   return path === "/pedidos" || path === "/pedidos/pagar";
 }
 

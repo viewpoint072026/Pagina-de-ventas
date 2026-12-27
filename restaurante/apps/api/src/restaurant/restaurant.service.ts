@@ -53,6 +53,7 @@ export class RestaurantService {
       name: s.name,
       tagline: tr(s.tagline, s.taglineEn, lang),
       description: tr(s.description, s.descriptionEn, lang),
+      cuisine: tr(s.cuisine, s.cuisineEn, lang),
       type: s.type,
       theme: THEME_OF[s.type],
       logoUrl: s.logoUrl,

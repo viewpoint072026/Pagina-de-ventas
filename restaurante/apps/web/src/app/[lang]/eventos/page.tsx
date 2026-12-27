@@ -6,7 +6,8 @@ import { EventsBrowser } from "@/components/events/EventsBrowser";
 import { PromoBand } from "@/components/events/PromoBand";
 import { PageHeader } from "@/components/ui/Section";
 import { localizePath } from "@/i18n/routes";
-import { alternates, resolveLocale } from "@/i18n/server";
+import { resolveLocale } from "@/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 import { getEvents } from "@/lib/events-server";
 import { getSite } from "@/lib/site-server";
 
@@ -14,7 +15,7 @@ export const revalidate = 30;
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang, t } = await resolveLocale(params);
-  return { title: t.events.title, description: t.events.metaDescription, alternates: alternates("/eventos", lang) };
+  return pageMetadata(lang, { path: "/eventos", title: t.events.title, description: t.events.metaDescription });
 }
 
 /** Agenda de eventos: filtro por mes, evento destacado y llamados a eventos privados y tarjetas de regalo. */

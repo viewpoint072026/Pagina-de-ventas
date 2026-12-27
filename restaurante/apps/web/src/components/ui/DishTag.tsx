@@ -5,7 +5,7 @@ import { FlameIcon, LeafIcon } from "../icons";
 export type DishTagKey = keyof Dictionary["tags"];
 
 const STYLES: Record<DishTagKey, string> = {
-  vegetarian: "bg-oliva/15 text-accent",
+  vegetarian: "bg-oliva/15 text-fg",
   vegan: "bg-oliva text-crema",
   glutenFree: "bg-oro/20 text-fg",
   spicy: "bg-danger/10 text-danger",

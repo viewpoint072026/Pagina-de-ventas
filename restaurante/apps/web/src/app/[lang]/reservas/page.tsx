@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { ReservationWizard } from "@/components/reservations/ReservationWizard";
 import { PageHeader } from "@/components/ui/Section";
-import { alternates, resolveLocale } from "@/i18n/server";
+import { resolveLocale } from "@/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ sede?: string; location?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, t } = await resolveLocale(params);
-  return { title: t.reservations.metaTitle, description: t.reservations.metaDescription, alternates: alternates("/reservas", lang) };
+  return pageMetadata(lang, { path: "/reservas", title: t.reservations.metaTitle, description: t.reservations.metaDescription });
 }
 
 /** Reservas en línea: formulario por pasos con disponibilidad real y lista de espera. */

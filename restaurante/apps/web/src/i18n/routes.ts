@@ -65,6 +65,7 @@ export function localizePath(internalPath: string, locale: Locale): string {
 
 /**
  * Lee una URL pública y devuelve su idioma y la ruta interna.
+ * Acepta también la forma interna con /es (así llega usePathname al generar la página en el servidor).
  * "/en/reservations" → { locale: "en", internalPath: "/reservas" }; "/menu" → { locale: "es", internalPath: "/menu" }.
  */
 export function parsePublicPath(publicPath: string): { locale: Locale; internalPath: string } {
@@ -73,6 +74,7 @@ export function parsePublicPath(publicPath: string): { locale: Locale; internalP
     const internal = segments.slice(1).map((s) => SEGMENTS_ES[s] ?? s);
     return { locale: "en", internalPath: `/${internal.join("/")}${suffix}` };
   }
+  if (segments[0] === DEFAULT_LOCALE) segments.shift();
   return { locale: DEFAULT_LOCALE, internalPath: `/${segments.join("/")}${suffix}` };
 }
 

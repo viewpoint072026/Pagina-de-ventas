@@ -6,7 +6,8 @@ import { useState } from "react";
 import { FormError } from "@/components/events/ui";
 import { DishImage } from "@/components/menu/DishImage";
 import { useCart } from "@/components/orders/CartProvider";
-import { fill, type Dictionary } from "@/i18n/dictionaries";
+import type { ClientDictionary } from "@/i18n/client";
+import { fill } from "@/i18n/dictionaries";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Reorder } from "@/lib/account";
 import { api, errorMessage } from "@/lib/api";
@@ -15,7 +16,7 @@ import { orderWhen, type TrackedOrder } from "@/lib/orders";
 
 export type MyOrder = TrackedOrder & { token: string };
 
-function statusLabel(o: MyOrder, t: Dictionary) {
+function statusLabel(o: MyOrder, t: ClientDictionary) {
   const tr = t.orders.tracking;
   if (o.status === "PENDING_PAYMENT" || o.status === "CANCELLED" || o.status === "REFUNDED") return t.account.orders.status[o.status];
   return o.status === "DELIVERED" && o.type === "PICKUP" ? tr.pickedUp : tr.steps[o.status];

@@ -27,6 +27,9 @@ export function DishTags({ dish, className }: { dish: Pick<Dish, "tags" | "soldO
   );
 }
 
+/** Un plato agotado se distingue por la foto apagada y su etiqueta; el texto conserva el contraste. */
+export const SOLD_OUT_IMAGE = "opacity-50 grayscale";
+
 /**
  * Plato en la carta. `variant="photo"` es la tarjeta con foto grande (destacados, relacionados);
  * `variant="row"` es la fila compacta con miniatura, más fácil de recorrer en el celular.
@@ -39,9 +42,9 @@ export function DishCard({ dish, location = null, variant = "row", priority }: {
 
   if (variant === "photo") {
     return (
-      <article className={cx("group card relative flex w-full flex-col overflow-hidden", dish.soldOut && "opacity-70")}>
+      <article className={cx("group card relative flex w-full flex-col overflow-hidden")}>
         <div className="relative aspect-[4/3] overflow-hidden bg-surface-2">
-          <DishImage src={dish.image} alt={dish.name} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" priority={priority} className="transition-transform duration-700 group-hover:scale-105" />
+          <DishImage src={dish.image} alt={dish.name} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" priority={priority} className={cx("transition-transform duration-700 group-hover:scale-105", dish.soldOut && SOLD_OUT_IMAGE)} />
           {popular && (
             <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-bg/90 px-2.5 py-1 text-[11px] font-semibold text-primary backdrop-blur">
               <HeartIcon className="h-3.5 w-3.5 fill-current" /> {t.tags.popular}
@@ -52,7 +55,7 @@ export function DishCard({ dish, location = null, variant = "row", priority }: {
         <div className="flex flex-1 flex-col p-5">
           <div className="flex items-start justify-between gap-3">
             <h3 className="h-display text-xl leading-snug">
-              <Link href={link} className="after:absolute after:inset-0 focus-visible:outline-none" aria-label={fill(t.menu.viewDish, { name: dish.name })}>
+              <Link href={link} className="card-link" aria-label={fill(t.menu.viewDish, { name: dish.name })}>
                 {dish.name}
               </Link>
             </h3>
@@ -66,11 +69,11 @@ export function DishCard({ dish, location = null, variant = "row", priority }: {
   }
 
   return (
-    <article className={cx("group relative flex gap-4 rounded-card p-3 -mx-3 transition-colors hover:bg-surface-2/60 sm:gap-5", dish.soldOut && "opacity-60")}>
+    <article className={cx("group relative flex gap-4 rounded-card p-3 -mx-3 transition-colors hover:bg-surface-2/60 sm:gap-5")}>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-baseline gap-3">
           <h3 className="flex-1 text-[17px] leading-snug font-semibold sm:flex-none">
-            <Link href={link} className="after:absolute after:inset-0 focus-visible:outline-none" aria-label={fill(t.menu.viewDish, { name: dish.name })}>
+            <Link href={link} className="card-link" aria-label={fill(t.menu.viewDish, { name: dish.name })}>
               {dish.name}
             </Link>
           </h3>
@@ -82,7 +85,7 @@ export function DishCard({ dish, location = null, variant = "row", priority }: {
         <DishTags dish={dish} className="mt-2.5" />
       </div>
       <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-card bg-surface-2 sm:h-28 sm:w-28">
-        <DishImage src={dish.image} alt="" sizes="112px" className="transition-transform duration-700 group-hover:scale-105" />
+        <DishImage src={dish.image} alt="" sizes="112px" className={cx("transition-transform duration-700 group-hover:scale-105", dish.soldOut && SOLD_OUT_IMAGE)} />
         <FavoriteButton slug={dish.slug} name={dish.name} className="absolute top-0.5 right-0.5 z-10" />
       </div>
     </article>

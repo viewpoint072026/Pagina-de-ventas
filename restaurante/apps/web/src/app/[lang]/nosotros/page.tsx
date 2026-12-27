@@ -3,7 +3,8 @@ import Image from "next/image";
 import { ActionButtons } from "@/components/layout/ActionButtons";
 import { FlameIcon, LeafIcon, StarIcon } from "@/components/icons";
 import { PageHeader, SectionHeader } from "@/components/ui/Section";
-import { alternates, resolveLocale } from "@/i18n/server";
+import { resolveLocale } from "@/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 import { getTeam } from "@/lib/content";
 import { DEMO_IMAGES } from "@/lib/images";
 
@@ -11,7 +12,7 @@ type Props = { params: Promise<{ lang: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, t } = await resolveLocale(params);
-  return { title: t.about.title, description: t.about.lead, alternates: alternates("/nosotros", lang) };
+  return pageMetadata(lang, { path: "/nosotros", title: t.about.title, description: t.about.lead });
 }
 
 const VALUE_ICONS = [LeafIcon, FlameIcon, StarIcon];
@@ -28,7 +29,7 @@ export default async function AboutPage({ params }: Props) {
       <section className="section-y">
         <div className="container-x grid items-start gap-10 lg:grid-cols-2 lg:gap-20">
           <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-surface-2 lg:sticky lg:top-28 lg:aspect-[4/5]">
-            <Image src={DEMO_IMAGES.interior} alt="" fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+            <Image src={DEMO_IMAGES.interior} alt="" fill priority fetchPriority="high" sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
           </div>
           <div>
             <p className="eyebrow mb-3">{a.storyEyebrow}</p>

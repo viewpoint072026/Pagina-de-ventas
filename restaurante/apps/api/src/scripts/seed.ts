@@ -37,6 +37,8 @@ export async function seed(client: PrismaClient = prisma, opts: { quiet?: boolea
   // Configuración: solo se llena si nunca se ha guardado desde el panel.
   const current = await client.restaurantSettings.findUnique({ where: { id: 1 } });
   if (!current) await client.restaurantSettings.create({ data: { id: 1, ...SETTINGS, isDemo: true } });
+  // Una demo creada antes de que existiera el campo lo recibe al volver a correr el seed.
+  else if (current.isDemo && !current.cuisine) await client.restaurantSettings.update({ where: { id: 1 }, data: { cuisine: SETTINGS.cuisine, cuisineEn: SETTINGS.cuisineEn } });
 
   // Sedes, horario, festivos, zonas del salón y zonas de domicilio.
   const hasMain = Boolean(await client.location.findFirst({ where: { isMain: true, isDemo: false } }));

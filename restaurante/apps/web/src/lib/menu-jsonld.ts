@@ -1,7 +1,8 @@
 import type { Locale } from "@/i18n/config";
-import { localizePath } from "@/i18n/routes";
+import { localizePath } from "../i18n/routes.ts";
 import type { DishDetail, MenuData, MenuDish } from "./menu";
-import { SITE_URL } from "./site";
+import { formatCop } from "./format.ts";
+import { SITE_URL } from "./site.ts";
 
 /** Datos estructurados schema.org de la carta (guía de Google para restaurantes): Menu → MenuSection → MenuItem. */
 
@@ -57,5 +58,10 @@ export function dishJsonLd(d: DishDetail, lang: Locale) {
   };
 }
 
-/** JSON seguro dentro de <script>: escapa «<» para que ningún texto cierre la etiqueta. */
-export const jsonLdString = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
+/** Rango de precios de la carta («$ 6.000 – $ 98.000»), calculado con los platos que se venden hoy. */
+export function menuPriceRange(menu: Pick<MenuData, "categories"> | null): string | null {
+  const prices = menu?.categories.flatMap((c) => c.dishes.map((d) => d.price)).filter((p) => p > 0) ?? [];
+  if (!prices.length) return null;
+  const [min, max] = [Math.min(...prices), Math.max(...prices)];
+  return min === max ? formatCop(min) : `${formatCop(min)} – ${formatCop(max)}`;
+}

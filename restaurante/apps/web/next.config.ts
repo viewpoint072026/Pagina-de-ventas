@@ -28,7 +28,14 @@ const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: path.join(__dirname, "../.."),
   poweredByHeader: false,
+  // Título, descripción y vista previa siempre en el <head> del primer envío. Por defecto Next los manda
+  // después en las páginas dinámicas (reservas, reseñas…) y algunos lectores de enlaces no los ven.
+  htmlLimitedBots: /.*/,
   images: {
+    // Las fotos no cambian sin cambiar de URL (las subidas llevan nombre único): se guardan un mes, no un minuto.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
+    // 60 para fotos de fondo con velo oscuro, donde no se nota; 75 para el resto.
+    qualities: [60, 75],
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
       // Fotografías de demostración.

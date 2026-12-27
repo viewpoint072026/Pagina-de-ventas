@@ -17,7 +17,7 @@ export function PromoBand({ lang, t, show = { private: true, gift: true } }: { l
         <Link key={href} href={localizePath(href, lang)} className={`group rounded-card p-8 lg:p-10 ${tone}`}>
           <Icon className="h-8 w-8 opacity-80" strokeWidth={1.3} />
           <h2 className="h-display mt-6 text-3xl">{title}</h2>
-          <p className="mt-3 max-w-md leading-relaxed opacity-85">{text}</p>
+          <p className="mt-3 max-w-md leading-relaxed">{text}</p>
           <span className="mt-6 inline-flex items-center gap-2 font-semibold">
             {cta} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </span>
