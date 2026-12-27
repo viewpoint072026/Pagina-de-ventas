@@ -96,7 +96,7 @@ jobs:
           docker compose run --rm herramientas npm run seed
           docker compose run --rm herramientas npm run create-admin -- admin@casalena.example.co 'ClaveDePrueba123' Ana Prueba
           sleep 61
-          for vuelta in 1 2; do curl -fsSk "$SITIO/menu" -o /dev/null; curl -fsSk "$SITIO/" -o /dev/null; sleep 5; done
+          ./calentar.sh -k
       # El certificado de *.localhost lo firma Caddy (-k): los reales solo se piden para dominios públicos.
       - name: El sitio, la API y el panel responden
         run: |

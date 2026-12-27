@@ -217,6 +217,7 @@ Convenciones: precios en COP como enteros; textos traducibles con el campo en es
 
 - Fotos en AVIF o WebP, guardadas un mes; la principal de cada página se pide con prioridad alta.
 - Fraunces sin el eje `SOFT`, que no se usaba: 67 KB en lugar de 120.
+- Las letras están en `apps/web/src/fonts` (licencia OFL): compilar no depende de que Google Fonts responda.
 - Los textos que solo usa el servidor no viajan al navegador (`src/i18n/client.ts`). TypeScript avisa si un componente de cliente necesita uno.
 
 **Accesibilidad**

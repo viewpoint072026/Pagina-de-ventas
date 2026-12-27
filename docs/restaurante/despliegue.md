@@ -104,16 +104,11 @@ Este paso no es opcional si cargaste la demo: quita las reseñas inventadas, los
 
 ## 6. Precalentar el sitio
 
-El sitio se compila sin la API, así que cada página nace con datos de ejemplo y se actualiza con su primera visita. Después de cada `up --build`, visita todas dos veces para que ningún cliente vea esa primera versión:
+El sitio se compila sin la API, así que cada página nace con datos de ejemplo y se actualiza con su primera visita después de un minuto. Tras cada `up --build`, espera un minuto y recórrelas todas para que ningún cliente vea esa primera versión:
 
 ```bash
-for vuelta in 1 2; do
-  curl -s https://mirestaurante.co/sitemap.xml | grep -o '<loc>[^<]*' | cut -c6- | xargs -n1 -P4 curl -s -o /dev/null
-  sleep 5
-done
+./calentar.sh
 ```
-
-Si la primera vuelta del mapa del sitio sale incompleta, repite el comando un minuto después.
 
 ## 7. Pagos en línea
 
