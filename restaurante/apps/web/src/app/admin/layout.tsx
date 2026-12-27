@@ -22,7 +22,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <html lang="es-CO" data-theme="casual" className={`${manrope.variable} ${fraunces.variable}`}>
       <body>
-        <AuthProvider>
+        <AuthProvider always>
           <AdminShell restaurantName={site.name}>{children}</AdminShell>
         </AuthProvider>
       </body>

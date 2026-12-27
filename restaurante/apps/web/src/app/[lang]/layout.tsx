@@ -8,6 +8,8 @@ import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { LOCALES, LOCALE_TAGS, OG_LOCALES } from "@/i18n/config";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { alternates, resolveLocale } from "@/i18n/server";
+import { FavoritesProvider } from "@/components/account/FavoritesProvider";
+import { AuthProvider } from "@/components/AuthProvider";
 import { CartProvider } from "@/components/orders/CartProvider";
 import { SiteProvider } from "@/components/SiteProvider";
 import { SITE_URL } from "@/lib/site";
@@ -63,6 +65,8 @@ export default async function RootLayout({ children, params }: { children: React
       <body>
         <I18nProvider lang={lang} dict={t}>
           <SiteProvider site={site}>
+          <AuthProvider>
+          <FavoritesProvider>
           <CartProvider>
           <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[90] focus:rounded-btn focus:bg-fg focus:px-4 focus:py-2 focus:text-bg">
             {t.a11y.skipToContent}
@@ -75,6 +79,8 @@ export default async function RootLayout({ children, params }: { children: React
           <MobileActionBar />
           <WhatsAppButton />
           </CartProvider>
+          </FavoritesProvider>
+          </AuthProvider>
           </SiteProvider>
         </I18nProvider>
       </body>

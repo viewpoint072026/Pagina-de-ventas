@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useAuth } from "@/components/AuthProvider";
 import { useSite } from "@/components/SiteProvider";
 import { CalendarIcon, CheckIcon, ClockIcon, PinIcon, UsersIcon } from "@/components/icons";
 import { fill } from "@/i18n/dictionaries";
@@ -45,6 +46,12 @@ export function ReservationWizard({ initialLocation }: { initialLocation?: strin
       })
       .catch((e) => setLoadError(errorMessage(e)));
   }, [lang, initialLocation]);
+
+  // Con la sesión abierta, los datos ya vienen escritos (sin pisar lo que la persona escribió).
+  const { user } = useAuth();
+  useEffect(() => {
+    if (user) setGuest((g) => ({ ...g, name: g.name || `${user.firstName} ${user.lastName}`, email: g.email || user.email, phone: g.phone || (user.phone ?? "") }));
+  }, [user]);
 
   const go = (s: Step) => {
     setStep(s);

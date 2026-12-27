@@ -3,7 +3,7 @@ import { Throttle } from "@nestjs/throttler";
 import { AdminOnly, CurrentUser, OptionalAuth, Public, type AuthUser } from "../auth/decorators";
 import {
   AdminDayQueryDto, AdminMonthQueryDto, AdminReservationDto, AdminReservationUpdateDto, AdminSearchDto, AdminWaitlistDto, AdminWaitlistUpdateDto, AreaDto, AvailabilityQueryDto,
-  ChangeReservationDto, CreateReservationDto, LangDto, ManageDto, WaitlistDto,
+  ChangeReservationDto, CreateReservationDto, LangDto, ManageDto, MyChangeDto, WaitlistDto,
 } from "./dto";
 import { ReservationsService } from "./reservations.service";
 
@@ -69,6 +69,19 @@ export class MyReservationsController {
   @Get()
   mine(@CurrentUser() user: AuthUser, @Query() q: LangDto) {
     return this.reservations.mine(user.id, q.lang ?? "es");
+  }
+
+  @Patch(":code")
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
+  change(@CurrentUser() user: AuthUser, @Param("code") code: string, @Body() dto: MyChangeDto) {
+    return this.reservations.changeMine(user.id, code, dto);
+  }
+
+  @Post(":code/cancel")
+  @HttpCode(200)
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
+  cancel(@CurrentUser() user: AuthUser, @Param("code") code: string, @Query() q: LangDto) {
+    return this.reservations.cancelMine(user.id, code, q.lang ?? "es");
   }
 }
 

@@ -9,6 +9,7 @@ type Group = {
   maxSelect: number;
   options: { id: string; name: string; nameEn: string | null; priceDelta: number }[];
 };
+type GroupWithDefaults = Omit<Group, "options"> & { options: (Group["options"][number] & { isDefault: boolean })[] };
 
 /** Resuelve las opciones elegidas. `invalid` = una opción ya no existe o no se cumple el mínimo o el máximo de un grupo. */
 export function pickModifiers(groups: Group[], optionIds: string[]): { modifiers: PickedModifier[]; extra: number; invalid: boolean } {
@@ -25,6 +26,27 @@ export function pickModifiers(groups: Group[], optionIds: string[]): { modifiers
   }
   if (wanted.size) invalid = true;
   return { modifiers, extra: modifiers.reduce((n, m) => n + m.priceDelta, 0), invalid };
+}
+
+/**
+ * Busca en la carta de hoy las opciones de un pedido anterior (se guardaron por nombre). Si un grupo
+ * obligatorio queda incompleto se completa con sus opciones por defecto; si ni así alcanza, devuelve null.
+ */
+export function matchOptions<G extends GroupWithDefaults>(groups: G[], before: Pick<PickedModifier, "group" | "option">[]): { options: G["options"]; changed: boolean } | null {
+  const options: G["options"] = [];
+  let found = 0;
+  let changed = false;
+  for (const g of groups) {
+    const picked = g.options.filter((o) => before.some((b) => b.group === g.name && b.option === o.name)).slice(0, g.maxSelect);
+    found += picked.length;
+    if (picked.length < g.minSelect) {
+      changed = true;
+      picked.push(...g.options.filter((o) => o.isDefault && !picked.includes(o)).slice(0, g.minSelect - picked.length));
+      if (picked.length < g.minSelect) return null;
+    }
+    options.push(...picked);
+  }
+  return { options, changed: changed || found < before.length };
 }
 
 export const deliveryFeeFor = (zone: { fee: number; freeFrom: number | null }, subtotal: number) => (zone.freeFrom != null && subtotal >= zone.freeFrom ? 0 : zone.fee);

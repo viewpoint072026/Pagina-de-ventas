@@ -20,7 +20,8 @@ Es la misma tecnología de la tienda Cami y Nick, en un monorepo propio (npm wor
 | 6. Eventos, eventos privados y tarjetas de regalo | ✅ |
 | 5. Pedidos a domicilio y para recoger | ✅ |
 | 7. Contenido de marca | ✅ |
-| 8 a 10 | Pendientes (ver el plan) |
+| 8. Cuenta del cliente | ✅ |
+| 9 y 10 | Pendientes (ver el plan) |
 
 Las secciones que todavía no existen (menú, reservas, pedidos, eventos, cuenta…) muestran «Próximamente» para que la navegación funcione desde ya.
 
@@ -106,7 +107,7 @@ Convenciones: precios en COP como enteros; textos traducibles con el campo en es
 | `POST /reservations` | Público (sesión opcional) | Crea la reserva confirmada. Con sesión queda en la cuenta del cliente. Responde 409 si la hora se acaba de llenar. |
 | `POST /reservations/waitlist` | Público | Lista de espera para una hora; responde la posición del día. |
 | `POST /reservations/manage`, `PATCH /reservations/manage`, `POST /reservations/manage/cancel` | Código + token | Ver, cambiar (vuelve a revisar el cupo) o cancelar desde el enlace del correo. |
-| `GET /me/reservations` | Sesión | Reservas del cliente (para «Mis reservas» de la tarea 8). |
+| `GET /me/reservations`, `PATCH /me/reservations/:code`, `POST /me/reservations/:code/cancel` | Sesión | Reservas del cliente: ver, cambiar y cancelar sin el enlace del correo (el correo del cambio trae un enlace nuevo). |
 | `GET /admin/reservations/day?date=&location=` | Admin | Agenda del día, totales, ocupación por franja y zona, y lista de espera con «hay cupo» cuando una cancelación libera lugar. |
 | `GET /admin/reservations/month?month=&location=`, `GET /admin/reservations/search?q=` | Admin | Calendario del mes y búsqueda por nombre, código, celular o correo. |
 | `POST /admin/reservations`, `PATCH /admin/reservations/:id` | Admin | Reservas por teléfono o en la puerta (con `force` aunque esté lleno), mover, cambiar estado (confirmar, sentar, terminar, no llegó, cancelar) y avisar al cliente. |
@@ -137,7 +138,7 @@ Convenciones: precios en COP como enteros; textos traducibles con el campo en es
 | `POST /orders/quote` | Público | Cotiza y explica lo que impide pedir (mínimo, horario, agotado, cupón…). |
 | `POST /orders` | Público (sesión opcional) | Crea el pedido; responde número, token y acción de pago. |
 | `GET /orders/:number?token=`, `POST /orders/:number/pay · cancel?token=` | Número + token | Seguimiento, reintento de pago y cancelación. |
-| `GET /me/orders` | Sesión | Pedidos del cliente (para la tarea 8). |
+| `GET /me/orders`, `GET /me/orders/:number/reorder` | Sesión | Pedidos del cliente y «volver a pedir» (ver la tarea 8). |
 | `GET /admin/orders/board`, `GET /admin/orders`, `GET /admin/orders/:id`, `PATCH /admin/orders/:id/status` | Admin | Tablero, historial, detalle y cambio de estado. |
 | `POST /admin/locations/:id/delivery-zones`, `PUT · DELETE /admin/delivery-zones/:id` | Admin | Zonas de domicilio. |
 | `GET · POST /admin/coupons`, `PUT · DELETE /admin/coupons/:id` | Admin | Cupones: porcentaje, valor fijo o domicilio gratis. Uno usado se desactiva, no se borra. |
@@ -180,6 +181,28 @@ Convenciones: precios en COP como enteros; textos traducibles con el campo en es
 **Panel:** `/admin/eventos` (próximos, pasados y todos, con cupos y recaudo), `/admin/eventos/<id>` (edición bilingüe, foto, fecha, cupos, valor, sede y estado; inscripciones con acciones y descarga en CSV), `/admin/eventos-privados` (solicitudes por estado, WhatsApp a un toque y notas) y `/admin/tarjetas-regalo` (indicadores, búsqueda, venta en el restaurante y detalle con consumos y movimientos).
 
 **Correos** en el idioma del cliente (`apps/api/src/mail/event-templates.ts`): inscripción confirmada, inscripción cancelada, evento cancelado (con aviso de reembolso si pagó), solicitud de evento privado recibida y aviso interno, tarjeta de regalo para quien la recibe y comprobante para quien la compra.
+
+## Cuenta del cliente (tarea 8)
+
+**Sitio** (ES · EN)
+
+- `/ingresar` · `/en/sign-in`, `/registro` · `/en/sign-up`, `/recuperar` · `/en/forgot-password` y `/restablecer` · `/en/reset-password`. `?next=` vuelve a la página de donde venía la persona (solo rutas del sitio).
+- `/cuenta` · `/en/account`: resumen con la próxima reserva y el último pedido, y secciones `mis-reservas` (cambiar o cancelar), `mis-pedidos` (seguimiento y «Volver a pedir»), `direcciones`, `favoritos` y `mis-datos` (nombre, celular, idioma de los correos, novedades y contraseña). No se indexan.
+- **Favoritos:** el marcador de la carta y de la ficha del plato. Sin sesión lleva a ingresar y guarda el plato al volver.
+- **Más rápido al pedir y reservar:** con la sesión abierta, los formularios de pago y de reserva ya traen los datos; en el pago se elige una dirección guardada o se guarda la nueva.
+
+**Reglas**
+
+- **Volver a pedir** arma el carrito con la carta y los precios de hoy: busca las opciones por nombre, completa las obligatorias que cambiaron y avisa qué platos no están disponibles. No crea el pedido: se revisa y se paga como cualquier otro.
+- Solo aparecen las reservas y pedidos hechos **con la sesión abierta**. Los hechos como invitado no se unen por correo, porque el correo de la cuenta no se verifica.
+- Hasta 10 direcciones por cliente y siempre una predeterminada.
+- El access token vive en memoria. `restaurante_sesion` en `localStorage` solo marca que hay sesión, para no consultar la API en cada visita anónima.
+
+| Ruta (todas con sesión) | Qué hace |
+| --- | --- |
+| `PATCH /me` | Datos de la cuenta. El correo no se cambia en línea. |
+| `GET · POST /me/addresses`, `PUT · DELETE /me/addresses/:id` | Direcciones. |
+| `GET /me/favorites?lang=`, `GET /me/favorites/slugs`, `PUT · DELETE /me/favorites/:slug` | Platos favoritos que siguen en la carta. |
 
 ## Panel `/admin`
 

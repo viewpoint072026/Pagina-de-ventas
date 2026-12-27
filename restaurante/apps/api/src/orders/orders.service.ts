@@ -12,7 +12,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { tr, type Lang } from "../restaurant/restaurant.service";
 import { bogotaDate, formatWhen } from "../restaurant/time";
 import type { CreateOrderDto } from "./dto";
-import type { PickedModifier } from "./pricing";
+import { matchOptions, type PickedModifier } from "./pricing";
 import { m, QuotesService } from "./quotes.service";
 import { PICKUP_MINUTES } from "./schedule";
 
@@ -433,10 +433,48 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
-  /** Pedidos de la cuenta (para «Mis pedidos» de la tarea 8). */
+  /** Pedidos de la cuenta («Mis pedidos»). */
   async mine(userId: string, lang: Lang) {
     const rows = await this.prisma.order.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 50, include: orderInclude });
     return Promise.all(rows.map(async (o) => ({ ...(await this.present(o, lang)), token: this.token(o.number) })));
+  }
+
+  /**
+   * Arma otra vez un pedido de la cuenta con la carta de hoy. Los platos que ya no se venden en la sede
+   * van en `unavailable`; los que cambiaron de opciones, en `changed`, para que el cliente los revise.
+   */
+  async reorder(userId: string, number: string, lang: Lang, now = new Date()) {
+    const o = await this.prisma.order.findFirst({ where: { number, userId }, include: orderInclude });
+    if (!o) throw new NotFoundException(m(lang, "No encontramos ese pedido en tu cuenta", "We couldn't find that order in your account"));
+    // Si la sede cerró, el pedido pasa a la principal (sin zona: el barrio se elige de nuevo).
+    const location = o.location.active ? o.location : await this.prisma.location.findFirst({ where: { active: true }, orderBy: [{ isMain: "desc" }, { sortOrder: "asc" }] });
+    if (!location) throw new NotFoundException(m(lang, "Esa sede no está disponible", "That location is not available"));
+    const zone = o.deliveryZoneId && location.id === o.locationId ? await this.prisma.deliveryZone.findFirst({ where: { id: o.deliveryZoneId, active: true } }) : null;
+    const dishes = await this.prisma.dish.findMany({
+      where: { slug: { in: o.items.map((i) => i.dishSlug) }, active: true, category: { active: true } },
+      include: { locations: true, modifierGroups: { orderBy: { sortOrder: "asc" }, include: { options: { orderBy: { sortOrder: "asc" } } } } },
+    });
+    const bySlug = new Map(dishes.map((d) => [d.slug, d]));
+    const unavailable: string[] = [];
+    const changed: string[] = [];
+    const lines = o.items.flatMap((i) => {
+      const d = bySlug.get(i.dishSlug);
+      const at = d?.locations.find((l) => l.locationId === location.id);
+      const name = d ? tr(d.name, d.nameEn, lang) : tr(i.name, i.nameEn, lang);
+      const match = d && (!d.locations.length || at) && !(d.soldOutUntil && d.soldOutUntil > now) ? matchOptions(d.modifierGroups, i.modifiers as unknown as PickedModifier[]) : null;
+      if (!d || !match) {
+        unavailable.push(name);
+        return [];
+      }
+      if (match.changed) changed.push(name);
+      return [{
+        dish: d.slug, name, image: d.image, quantity: i.quantity, notes: i.notes ?? "",
+        options: match.options.map((x) => x.id),
+        optionNames: match.options.map((x) => tr(x.name, x.nameEn, lang)),
+        unitPrice: (at?.price ?? d.price) + match.options.reduce((n, x) => n + x.priceDelta, 0),
+      }];
+    });
+    return { type: o.type, location: location.slug, zoneId: zone?.id ?? null, neighborhood: zone ? o.neighborhood : null, lines, unavailable: [...new Set(unavailable)], changed: [...new Set(changed)] };
   }
 
   // ------------------------------------------------------------ correos

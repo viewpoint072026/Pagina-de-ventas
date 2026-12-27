@@ -90,7 +90,8 @@ export class ManageDto extends LangDto {
   token: string;
 }
 
-export class ChangeReservationDto extends ManageDto {
+/** Nueva hora de una reserva de la cuenta. */
+export class MyChangeDto extends LangDto {
   @Matches(YMD, { message: "Fecha inválida (AAAA-MM-DD)" })
   date: string;
 
@@ -102,6 +103,14 @@ export class ChangeReservationDto extends ManageDto {
 
   @Transform(emptyToNull) @IsOptional() @Matches(SLUG, { message: "Zona inválida" })
   area?: string | null;
+}
+
+export class ChangeReservationDto extends MyChangeDto {
+  @Transform(upper) @Matches(CODE, { message: "Código de reserva inválido" })
+  code: string;
+
+  @IsString() @Length(20, 100)
+  token: string;
 }
 
 // ------------------------------------------------------------------ panel

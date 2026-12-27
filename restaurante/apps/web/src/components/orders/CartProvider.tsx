@@ -14,6 +14,8 @@ type Ctx = {
   quantity: (key: string, n: number) => void;
   update: (patch: Partial<Omit<Cart, "lines">>) => void;
   fit: (o: OrderOptions) => void;
+  /** Cambia todo el pedido por otro (volver a pedir). */
+  replace: (cart: Omit<Cart, "lines"> & { lines: Omit<CartLine, "key">[] }) => void;
   clear: () => void;
 };
 
@@ -53,9 +55,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const quantity = useCallback((key: string, n: number) => setCart((c) => ({ ...c, lines: setQuantity(c.lines, key, n) })), []);
   const update = useCallback((patch: Partial<Omit<Cart, "lines">>) => setCart((c) => ({ ...c, ...patch })), []);
   const fit = useCallback((o: OrderOptions) => setCart((c) => fitCart(c, o)), []);
+  const replace = useCallback((next: Omit<Cart, "lines"> & { lines: Omit<CartLine, "key">[] }) => setCart({ ...next, lines: next.lines.reduce<CartLine[]>(addLine, []) }), []);
   const clear = useCallback(() => setCart((c) => ({ ...c, lines: [] })), []);
 
-  const value = useMemo(() => ({ cart, ready, count: countItems(cart.lines), add, quantity, update, fit, clear }), [cart, ready, add, quantity, update, fit, clear]);
+  const value = useMemo(() => ({ cart, ready, count: countItems(cart.lines), add, quantity, update, fit, replace, clear }), [cart, ready, add, quantity, update, fit, replace, clear]);
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 

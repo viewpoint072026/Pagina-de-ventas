@@ -7,6 +7,7 @@ import { HealthController } from "./health/health.controller";
 import { AuthModule } from "./auth/auth.module";
 import { MailModule } from "./mail/mail.service";
 import { RestaurantModule } from "./restaurant/restaurant.module";
+import { AccountModule } from "./account/account.module";
 import { AdminModule } from "./admin/admin.module";
 import { ContentModule } from "./content/content.module";
 import { ReservationsModule } from "./reservations/reservations.module";
@@ -30,6 +31,7 @@ class ConfigModule {}
     PrismaModule,
     MailModule,
     AuthModule,
+    AccountModule,
     RestaurantModule,
     AdminModule,
     ContentModule,

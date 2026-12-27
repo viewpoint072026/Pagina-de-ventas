@@ -28,6 +28,12 @@ export const setAccessToken = (t: string | null) => {
   accessToken = t;
 };
 
+/** Aviso cuando el servidor cierra la sesión (venció, se revocó o la cuenta se suspendió). */
+let onSessionLost: (() => void) | null = null;
+export const setSessionLostHandler = (fn: (() => void) | null) => {
+  onSessionLost = fn;
+};
+
 let refreshing: Promise<AuthResponse | null> | null = null;
 
 export function refreshSession(): Promise<AuthResponse | null> {
@@ -35,6 +41,7 @@ export function refreshSession(): Promise<AuthResponse | null> {
     .then(async (r) => {
       if (!r.ok) {
         accessToken = null;
+        if (r.status === 401 || r.status === 403) onSessionLost?.();
         return null;
       }
       const data = (await r.json()) as AuthResponse;
@@ -50,6 +57,8 @@ export function refreshSession(): Promise<AuthResponse | null> {
 
 export async function api<T>(path: string, init: RequestInit & { json?: unknown; retry?: boolean } = {}): Promise<T> {
   const { json, retry = true, ...rest } = init;
+  // Recién cargada la página la sesión puede estar renovándose: se espera para que lo enviado quede en la cuenta.
+  if (refreshing && !path.startsWith("/auth/")) await refreshing;
   const headers = new Headers(rest.headers);
   if (json !== undefined) headers.set("Content-Type", "application/json");
   if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
@@ -60,7 +69,9 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown;
     throw new ApiError(0, "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.");
   }
   if (res.status === 401 && retry && accessToken && !path.startsWith("/auth/")) {
-    if (await refreshSession()) return api<T>(path, { ...init, retry: false });
+    // Si la sesión ya no existe se repite sin ella: lo público sigue como invitado y lo privado responde 401.
+    await refreshSession();
+    return api<T>(path, { ...init, retry: false });
   }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
