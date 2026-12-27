@@ -25,9 +25,9 @@ export function DishCard({ dish, t, href, compact }: { dish: Dish; t: Dictionary
         {dish.image && <Image src={dish.image} alt={dish.name} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />}
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
           {tags.map((tag) => (
-            <DishTag key={tag} tag={TAG_KEYS[tag]} label={t.tags[TAG_KEYS[tag]]} />
+            <DishTag key={tag} tag={TAG_KEYS[tag]} label={t.tags[TAG_KEYS[tag]]} onPhoto />
           ))}
-          {dish.soldOut && <DishTag tag="soldOut" label={t.tags.soldOut} />}
+          {dish.soldOut && <DishTag tag="soldOut" label={t.tags.soldOut} onPhoto />}
         </div>
       </div>
       <div className="flex flex-1 flex-col p-5">

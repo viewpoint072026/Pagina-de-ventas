@@ -80,7 +80,7 @@ export default async function MenuPage({ params }: Props) {
               <>
                 <SectionHeader title={t.menu.popularTitle} lead={t.menu.popularLead} className="!mb-8" />
                 {/* En el celular, carrusel horizontal para no empujar la carta hacia abajo. */}
-                <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+                <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-4">
                   {popular.map((d) => (
                     <div key={d.slug} className="flex w-[72%] shrink-0 snap-start sm:w-auto">
                       <DishCard dish={{ ...d, popular: true }} variant="photo" />

@@ -33,7 +33,7 @@ export function GiftCardForm({ options }: { options: GiftCardOptions }) {
 
   if (!options.paymentMethods.length) {
     return (
-      <div className="card p-6 sm:p-8">
+      <div className="card max-w-xl p-6 sm:p-8">
         <GiftCardVisual restaurant={site.name} label={g.cardLabel} amount={amount} />
         <p className="mt-6 leading-relaxed text-muted">{g.unavailable}</p>
         <a href={whatsappHref(site.whatsapp, g.whatsappMessage)} target="_blank" rel="noopener noreferrer" className="btn-primary mt-5"><WhatsAppIcon className="h-4 w-4" /> WhatsApp</a>

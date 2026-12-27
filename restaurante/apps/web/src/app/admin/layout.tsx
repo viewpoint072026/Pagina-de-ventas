@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import { Fraunces, Manrope } from "next/font/google";
 import "../globals.css";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { AuthProvider } from "@/components/admin/auth";
+import { fraunces, manrope } from "@/fonts";
 import { getSite } from "@/lib/site-server";
-
-const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap", axes: ["opsz"] });
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSite("es");

@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Cormorant_Garamond, Fraunces, Manrope } from "next/font/google";
 import "../globals.css";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MobileActionBar } from "@/components/layout/MobileActionBar";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { fraunces, manrope } from "@/fonts";
+import { archivo, cormorant } from "@/fonts/temas";
 import { LOCALES, LOCALE_TAGS } from "@/i18n/config";
 import { clientDictionary } from "@/i18n/client";
 import { I18nProvider } from "@/i18n/I18nProvider";
@@ -16,13 +17,6 @@ import { SiteProvider } from "@/components/SiteProvider";
 import { SITE_URL } from "@/lib/site";
 import { getSite } from "@/lib/site-server";
 import { THEME_CONFIG } from "@/lib/themes";
-
-// Texto: Manrope (la misma de la tienda). Títulos según el tema: Fraunces (casual y café),
-// Cormorant Garamond (gourmet) y Archivo (rápida). Solo se precargan las del tema por defecto.
-const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap", axes: ["opsz"] });
-const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-cormorant", display: "swap", preload: false });
-const archivo = Archivo({ subsets: ["latin"], weight: ["600", "800", "900"], variable: "--font-archivo", display: "swap", preload: false });
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));

@@ -68,6 +68,8 @@ export function MenuBrowser({ menu, mode = "full", initialLocation = null }: { m
       (entries) => {
         const top = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
         if (top) setActive(top.target.id.slice(4));
+        // De vuelta arriba de la carta (tecla Inicio, atrás del navegador) no queda marcada la última.
+        else if (sections[0].getBoundingClientRect().top > 140) setActive(sections[0].id.slice(4));
       },
       { rootMargin: "-140px 0px -60% 0px" },
     );
@@ -102,7 +104,7 @@ export function MenuBrowser({ menu, mode = "full", initialLocation = null }: { m
                   type="button"
                   aria-pressed={on}
                   onClick={() => setService(s)}
-                  className={cx("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-btn px-3 text-[13px] font-semibold transition-colors", on ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg")}
+                  className={cx("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-btn px-3 text-[13px] font-semibold transition-colors", on ? "segment-on" : "text-muted hover:text-fg")}
                 >
                   {Icon && <Icon className="h-4 w-4" />}
                   {s ? t.menu.services[s] : t.menu.allDay}

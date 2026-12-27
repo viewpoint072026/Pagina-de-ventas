@@ -85,7 +85,7 @@ export function WhenPicker({ options, value, onChange }: { options: ReservationO
 
       <fieldset>
         <legend className="label text-base">{r.date}</legend>
-        <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+        <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
           {days.map((d, i) => {
             const selected = d.date === value.date;
             const day = new Date(`${d.date}T12:00:00Z`);

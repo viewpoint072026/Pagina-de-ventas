@@ -84,7 +84,7 @@ export function OrderBuilder({ menu, options }: { menu: MenuData; options: Order
           <legend className="label">{o.how}</legend>
           <div className="flex gap-1 rounded-btn bg-surface-2 p-1">
             {types.map((x) => (
-              <button key={x.type} type="button" disabled={!x.on} aria-pressed={cart.type === x.type} onClick={() => update({ type: x.type })} className={cx("h-10 flex-1 rounded-btn px-3 text-sm font-semibold transition-colors disabled:opacity-40", cart.type === x.type ? "bg-surface shadow-sm" : "text-muted hover:text-fg")}>
+              <button key={x.type} type="button" disabled={!x.on} aria-pressed={cart.type === x.type} onClick={() => update({ type: x.type })} className={cx("h-10 flex-1 rounded-btn px-3 text-sm font-semibold transition-colors disabled:opacity-40", cart.type === x.type ? "segment-on" : "text-muted hover:text-fg")}>
                 {x.label}
               </button>
             ))}

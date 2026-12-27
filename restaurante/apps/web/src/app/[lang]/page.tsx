@@ -114,7 +114,7 @@ function Hero({ t, home, href, lang }: Ctx) {
         <h1 className="h-display max-w-4xl text-5xl text-crema sm:text-6xl lg:text-8xl animate-fade-up [animation-delay:80ms]">{t.home.title}</h1>
         <p className="mt-6 max-w-xl text-base leading-relaxed text-crema/85 sm:text-lg animate-fade-up [animation-delay:160ms]">{t.home.lead}</p>
         <div className="mt-8 flex flex-wrap items-center gap-3 animate-fade-up [animation-delay:240ms]">
-          <ActionButtons size="lg" onImage />
+          <ActionButtons size="lg" onImage className="flex-wrap" />
           <Link href={href("/menu")} className="btn-on-image btn-lg">
             {t.actions.viewMenu}
           </Link>

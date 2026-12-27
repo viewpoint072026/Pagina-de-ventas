@@ -9,3 +9,6 @@ dist/
 *.tsbuildinfo
 apps/api/storage/
 dump.rdb
+test-results/
+playwright-report/
+infra/produccion/copias/
