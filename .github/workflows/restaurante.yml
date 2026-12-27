@@ -46,24 +46,74 @@ jobs:
       - run: npm run lint -w @restaurante/web
       - run: npm run build -w @restaurante/web
 
-  # Construye las imágenes de producción (sin publicarlas) para detectar roturas de los Dockerfile.
-  docker:
+  # Reservas, pedidos y los cuatro temas en un navegador real.
+  navegador:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        include:
-          - { name: api, file: restaurante/apps/api/Dockerfile, target: runtime }
-          - { name: api-tools, file: restaurante/apps/api/Dockerfile, target: tools }
-          - { name: web, file: restaurante/apps/web/Dockerfile, target: runtime }
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: restaurante, POSTGRES_PASSWORD: restaurante, POSTGRES_DB: restaurante_navegador_test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U restaurante" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      E2E_DATABASE_URL: postgresql://restaurante:restaurante@localhost:5432/restaurante_navegador_test?schema=public
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: restaurante/package-lock.json }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:navegador
+      - uses: actions/upload-artifact@v4
+        if: failure()
         with:
-          context: restaurante
-          file: ${{ matrix.file }}
-          target: ${{ matrix.target }}
-          push: false
-          tags: restaurante-${{ matrix.name }}:ci
-          cache-from: type=gha,scope=restaurante-${{ matrix.name }}
-          cache-to: type=gha,mode=max,scope=restaurante-${{ matrix.name }}
+          name: pruebas-de-navegador
+          path: |
+            restaurante/apps/web/playwright-report
+            restaurante/apps/web/test-results
+
+  # Levanta el sitio como en el servidor (infra/produccion) y sigue los pasos de la guía de despliegue.
+  produccion:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: restaurante/infra/produccion
+    env:
+      SITIO: https://casalena.localhost
+      API: https://api.casalena.localhost
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configuración de prueba
+        run: |
+          sed -e 's/^SITE_DOMAIN=.*/SITE_DOMAIN=casalena.localhost/' \
+              -e 's/^API_DOMAIN=.*/API_DOMAIN=api.casalena.localhost/' \
+              -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 32)/" \
+              -e "s/^JWT_ACCESS_SECRET=.*/JWT_ACCESS_SECRET=$(openssl rand -hex 32)/" .env.example > .env
+      - run: docker compose up -d --build --wait --wait-timeout 180 postgres api web caddy
+      - name: Contenido, administrador y precalentamiento
+        run: |
+          docker compose run --rm herramientas npm run seed
+          docker compose run --rm herramientas npm run create-admin -- admin@casalena.example.co 'ClaveDePrueba123' Ana Prueba
+          sleep 61
+          for vuelta in 1 2; do curl -fsSk "$SITIO/menu" -o /dev/null; curl -fsSk "$SITIO/" -o /dev/null; sleep 5; done
+      # El certificado de *.localhost lo firma Caddy (-k): los reales solo se piden para dominios públicos.
+      - name: El sitio, la API y el panel responden
+        run: |
+          curl -fsSk "$API/health"
+          curl -fsSk "$SITIO/menu" | grep -q 'Hamburguesa Leña'
+          curl -fsSk "$SITIO/sitemap.xml" | grep -q "<loc>$SITIO/plato/hamburguesa-lena</loc>"
+          curl -fsSk -X POST "$API/auth/login" -H "Origin: $SITIO" -H 'Content-Type: application/json' \
+            -d '{"email":"admin@casalena.example.co","password":"ClaveDePrueba123"}' -D - -o /dev/null | grep -i '^set-cookie: casalena_rt=.*Secure'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://casalena.localhost/)" = 308
+      - name: Copia de seguridad, restauración y limpieza de la demo
+        run: |
+          ./copia.sh
+          docker compose stop api web
+          docker compose exec -T postgres pg_restore -U restaurante -d restaurante --clean --if-exists < copias/base-*.dump
+          docker compose up -d --wait postgres api web caddy
+          docker compose exec -T api tar -xz -C /app/apps/api/storage < copias/fotos-*.tar.gz
+          docker compose run --rm herramientas npm run seed -- --remove-demo
+          curl -fsSk "$API/menu?lang=es" | grep -vq 'Hamburguesa Leña'
+      - if: failure()
+        run: docker compose ps -a; docker compose logs --tail 80

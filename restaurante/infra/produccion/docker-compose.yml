@@ -1,0 +1,79 @@
+# Todo el sitio en un solo servidor: base de datos, API, web y HTTPS automático (Caddy).
+# Guía paso a paso: docs/restaurante/despliegue.md
+#   cd restaurante/infra/produccion && cp .env.example .env   (y llenar los valores)
+#   docker compose up -d --build
+name: restaurante
+
+x-api: &api
+  env_file: .env
+  environment: &api-env
+    NODE_ENV: production
+    DATABASE_URL: postgresql://restaurante:${POSTGRES_PASSWORD:?}@postgres:5432/restaurante?schema=public
+    WEB_ORIGIN: https://${SITE_DOMAIN:?}
+    API_PUBLIC_URL: https://${API_DOMAIN:?}
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: restaurante
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: restaurante
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U restaurante"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # Aplica las migraciones pendientes y termina. También sirve para los comandos administrativos:
+  #   docker compose run --rm herramientas npm run seed
+  herramientas:
+    <<: *api
+    image: restaurante-api-tools
+    build: { context: ../.., dockerfile: apps/api/Dockerfile, target: tools }
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # Una sola copia: los recordatorios y los pedidos sin pagar se revisan dentro de este proceso.
+  api:
+    <<: *api
+    image: restaurante-api
+    build: { context: ../.., dockerfile: apps/api/Dockerfile, target: runtime }
+    restart: unless-stopped
+    depends_on:
+      herramientas: { condition: service_completed_successfully }
+    volumes: [fotos:/app/apps/api/storage]
+
+  web:
+    image: restaurante-web
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+      # Quedan dentro del sitio compilado: si cambia un dominio hay que volver a construir.
+      args:
+        NEXT_PUBLIC_API_URL: https://${API_DOMAIN:?}
+        NEXT_PUBLIC_SITE_URL: https://${SITE_DOMAIN:?}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:4001
+    depends_on:
+      api: { condition: service_healthy }
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?}
+      API_DOMAIN: ${API_DOMAIN:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificados:/data
+    depends_on: [api, web]
+
+volumes:
+  pgdata:
+  fotos:
+  certificados:

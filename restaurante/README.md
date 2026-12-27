@@ -22,7 +22,7 @@ Es la misma tecnología de la tienda Cami y Nick, en un monorepo propio (npm wor
 | 7. Contenido de marca | ✅ |
 | 8. Cuenta del cliente | ✅ |
 | 9. SEO, rendimiento y accesibilidad | ✅ |
-| 10. Pruebas finales, documentación y despliegue | Pendiente (ver el plan) |
+| 10. Pruebas finales, documentación y despliegue | ✅ |
 
 ## Puesta en marcha (desarrollo)
 
@@ -321,22 +321,26 @@ npm test          # web (rutas, diccionarios, horario) + API (unitarias y e2e; u
                   # DATABASE_URL=…/restaurante_test npm run prisma:deploy -w @restaurante/api)
 npm run lint      # web
 npm run build     # API y web
+npm run test:navegador   # reservas, pedidos y los cuatro temas en Chromium
 ```
 
-La CI (`.github/workflows/restaurante.yml`) corre lo anterior y construye las imágenes Docker solo cuando cambia la carpeta `restaurante/`.
+**Pruebas de navegador** (`apps/web/e2e`, Playwright). Compilan y levantan la API (puerto 4101) y el sitio (3101) con su propia base, `restaurante_navegador_test`, que se **borra y se vuelve a llenar** en cada corrida. Solo aceptan bases cuyo nombre termine en `_test`; `E2E_DATABASE_URL` cambia la conexión. La primera vez instala el navegador con `npx playwright install chromium`. Cierra `dev:web` antes: comparten la carpeta `.next`.
+
+- **Reservas:** reservar, verla en el panel, cambiarla y cancelarla desde el enlace del correo; lista de espera; en inglés.
+- **Pedidos:** domicilio contra entrega hasta entregarlo desde el panel, recoger con cupón, pago en línea y cancelación. La página de Wompi se simula y su notificación va firmada como la real; no se mueve dinero.
+- **Temas:** las páginas del sitio y un pedido en curso, en los cuatro temas, en escritorio y en un celular de 360 px. Fallan si algo se sale de la pantalla, un campo queda aplastado o hay errores de JavaScript.
+
+La CI (`.github/workflows/restaurante.yml`) corre lo anterior y levanta el sitio de producción completo con Docker, solo cuando cambia la carpeta `restaurante/`.
 
 ## Producción
 
-Imágenes Docker (desde `restaurante/`):
+La guía paso a paso está en [`docs/restaurante/despliegue.md`](../docs/restaurante/despliegue.md): servidor, dominio, correo, pasarelas, copias de seguridad, actualizaciones y la lista antes de abrir. `infra/produccion` trae todo listo para un servidor con Docker:
 
 ```bash
-docker build -f apps/api/Dockerfile -t restaurante-api .
-docker build -f apps/api/Dockerfile --target tools -t restaurante-api-tools .   # migraciones
-docker build -f apps/web/Dockerfile --build-arg NEXT_PUBLIC_API_URL=https://api.mirestaurante.co \
-  --build-arg NEXT_PUBLIC_SITE_URL=https://mirestaurante.co --build-arg NEXT_PUBLIC_RESTAURANT_THEME=casual -t restaurante-web .
+cd infra/produccion
+cp .env.example .env          # dominios, claves y correo
+docker compose up -d --build  # base de datos, migraciones, API, sitio y HTTPS
 ```
-
-Antes de publicar: corre las migraciones con la imagen `restaurante-api-tools`, crea el administrador (`npm run create-admin`) y reemplaza nombre, dirección, NIT y horarios de demostración desde el panel. En la web, `API_INTERNAL_URL` apunta a la API desde el servidor (en Docker, `http://api:4001`).
 
 ## Contenido de demostración
 

@@ -12,7 +12,8 @@
     "seed": "ts-node --transpile-only src/scripts/seed.ts",
     "create-admin": "ts-node --transpile-only src/scripts/create-admin.ts",
     "test": "jest --runInBand",
-    "test:e2e": "jest --runInBand --config test/jest-e2e.json"
+    "test:e2e": "jest --runInBand --config test/jest-e2e.json",
+    "e2e:prepare": "ts-node --transpile-only test/preparar-navegador.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.12",

@@ -249,7 +249,13 @@
 /* Sobre fotos o franjas oscuras */
 @utility btn-on-image { @apply btn border border-white/60 text-white backdrop-blur-sm hover:bg-white hover:text-carbon; }
 @utility btn-sm { @apply h-10 px-4 text-[13px]; }
-@utility btn-lg { @apply h-14 px-8 text-base; }
+@utility btn-lg { @apply h-14 px-6 text-base sm:px-8; }
+
+/* Opción elegida dentro de un selector segmentado (fondo surface-2). De noche, surface casi no se distingue. */
+@utility segment-on {
+  @apply bg-surface shadow-sm;
+  [data-theme="gourmet"] & { @apply bg-primary text-on-primary; }
+}
 
 @utility field {
   @apply block h-12 w-full rounded-field border border-line bg-surface px-4 text-[15px] text-fg placeholder:text-muted/80 transition-colors focus:border-primary focus:outline-none aria-invalid:border-danger;

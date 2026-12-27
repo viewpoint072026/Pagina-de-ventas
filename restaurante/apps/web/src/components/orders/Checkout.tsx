@@ -195,7 +195,7 @@ export function Checkout({ options }: { options: OrderOptions }) {
   const tipChoices = [0, ...new Set([5, options.suggestedTipPercent].filter((n) => n > 0))].sort((a, b) => a - b);
 
   return (
-    <form onSubmit={submit} className="container-x grid gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12 lg:py-12">
+    <form onSubmit={submit} className="container-x grid grid-cols-1 gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12 lg:py-12">
       <div className="space-y-8">
         {!user && !authLoading && (
           <p className="rounded-card bg-surface-2/60 px-4 py-3 text-sm">
@@ -205,7 +205,7 @@ export function Checkout({ options }: { options: OrderOptions }) {
         <Step n={1} title={delivery ? o.whereDelivery : o.wherePickup}>
           <div className="flex gap-1 rounded-btn bg-surface-2 p-1" role="group" aria-label={o.how}>
             {(["DELIVERY", "PICKUP"] as OrderType[]).map((x) => (
-              <button key={x} type="button" disabled={x === "DELIVERY" ? !options.delivery || !location.zones.length : !options.pickup} aria-pressed={cart.type === x} onClick={() => update({ type: x })} className={cx("h-10 flex-1 rounded-btn text-sm font-semibold disabled:opacity-40", cart.type === x ? "bg-surface shadow-sm" : "text-muted")}>
+              <button key={x} type="button" disabled={x === "DELIVERY" ? !options.delivery || !location.zones.length : !options.pickup} aria-pressed={cart.type === x} onClick={() => update({ type: x })} className={cx("h-10 flex-1 rounded-btn text-sm font-semibold disabled:opacity-40", cart.type === x ? "segment-on" : "text-muted")}>
                 {x === "DELIVERY" ? o.delivery : o.pickup}
               </button>
             ))}
@@ -361,7 +361,7 @@ export function Checkout({ options }: { options: OrderOptions }) {
             <button type="submit" disabled={busy || stale || !quote} className="btn-primary w-full">
               {busy ? o.sending : quote && quote.due > 0 && chosen && chosen.method !== "COD" ? fill(o.payNow, { total: formatCop(quote.due) }) : o.confirm}
             </button>
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-outline w-full"><WhatsAppIcon className="h-4 w-4" /> {o.byWhatsapp}</a>
+            <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-outline h-auto min-h-12 w-full py-2 text-center whitespace-normal"><WhatsAppIcon className="h-4 w-4 shrink-0" /> {o.byWhatsapp}</a>
             <p className="text-[12px] leading-relaxed text-muted">{o.whatsappNote} {o.alcohol}</p>
           </div>
         </div>

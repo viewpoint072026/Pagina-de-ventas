@@ -1,0 +1,10 @@
+# Caddy pide y renueva los certificados HTTPS de los dos dominios.
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:3001
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy api:4001
+}
