@@ -1,0 +1,38 @@
+# Arma y prueba en un Windows real el instalador local de Casa Leña (restaurante/instalador-windows).
+# El .exe probado queda en un borrador de publicación (Releases), que solo ven quienes administran el repositorio.
+name: Instalador de Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: ["feat/restaurante-instalador-*"]
+    paths: ["restaurante/instalador-windows/**", ".github/workflows/instalador-windows.yml"]
+
+permissions:
+  contents: write # crear el borrador
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: restaurante
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: restaurante/package-lock.json }
+      - run: npm ci
+      - name: Inno Setup
+        run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - run: ./instalador-windows/construir.ps1
+      - run: ./instalador-windows/prueba.ps1
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: capturas, path: restaurante/instalador-windows/capturas/*.png, if-no-files-found: ignore }
+      - name: Guardar el instalador probado en un borrador
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $archivos = Get-ChildItem instalador-windows/salida/*.exe, instalador-windows/capturas/*.png
+          gh release create "instalador-windows-${{ github.run_number }}" $archivos --draft --target $env:GITHUB_SHA --title "Instalador de Casa Leña para Windows" --notes "Armado y probado en la corrida ${{ github.run_id }}."

@@ -43,6 +43,15 @@ npm run dev:web                               # http://localhost:3001
 
 Panel de administración: http://localhost:3001/admin (con la cuenta creada por `create-admin`).
 
+### Verla en un computador con Windows, sin instalar nada más
+
+[`instalador-windows`](instalador-windows) arma `Instalar-Casa-Lena.exe`: trae su propio Node, PostgreSQL y la página ya compilada. Se instala en `%LOCALAPPDATA%\CasaLena`, no pide administrador, crea el acceso directo «Casa Leña» en el escritorio y abre http://localhost:3001 con el contenido de demostración. Panel: `admin@casalena.example.co` / `CasaLena2026`.
+
+- Escucha solo en el propio computador, no envía correos (quedan en `datos\registros\api.log`) y las fotos de demostración necesitan internet.
+- Reinstalar encima actualiza el programa y conserva la carpeta `datos`. Se quita desde «Aplicaciones» de Windows.
+- El flujo «Instalador de Windows» de GitHub Actions lo arma y lo prueba en Windows. El archivo queda en un borrador de Releases. No está firmado: Windows avisa al abrirlo.
+- Es para ver la demostración, no para producción: para eso está la [guía de despliegue](../docs/restaurante/despliegue.md).
+
 Guía de estilo con los cuatro temas: http://localhost:3001/guia-de-estilo (en inglés: `/en/style-guide`).
 
 ## Diseño

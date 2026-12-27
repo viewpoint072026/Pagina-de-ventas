@@ -1,0 +1,10 @@
+{
+  "name": "casa-lena-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Abre Casa Leña en un computador con Windows, sin instalar Node, Docker ni PostgreSQL.",
+  "main": "iniciar.js",
+  "dependencies": {
+    "pg": "^8.16.3"
+  }
+}
