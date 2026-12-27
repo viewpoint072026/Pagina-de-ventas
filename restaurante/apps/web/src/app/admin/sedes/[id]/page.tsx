@@ -6,9 +6,10 @@ import { useEffect, useState } from "react";
 import { AdminTitle, Badge, DAYS, ErrorBox, Field, Loading, Panel, Toggle, useAdminData, useToast } from "@/components/admin/ui";
 import { PlusIcon, TrashIcon } from "@/components/icons";
 import { api, errorMessage } from "@/lib/api";
-import { cx, formatCop, formatDay } from "@/lib/format";
+import { cx, formatDay } from "@/lib/format";
 import type { Shift, WeeklyHours } from "@/lib/hours";
 import { AreasEditor, type Area } from "../AreasEditor";
+import { DeliveryZonesEditor, type DeliveryZone } from "../DeliveryZonesEditor";
 
 type SpecialDay = { id: string; date: string; closed: boolean; open: string | null; close: string | null; note: string | null; noteEn: string | null };
 type Location = {
@@ -17,7 +18,7 @@ type Location = {
   directions: string | null; directionsEn: string | null; parking: string | null; parkingEn: string | null;
   isMain: boolean; active: boolean; sortOrder: number; hours: WeeklyHours; specialDays: SpecialDay[];
   areas: Area[];
-  deliveryZones: { id: string; name: string; neighborhoods: string[]; fee: number; minOrder: number; freeFrom: number | null; etaMinutes: number; active: boolean }[];
+  deliveryZones: DeliveryZone[];
 };
 
 const INFO = ["name", "slug", "address", "neighborhood", "city", "department", "latitude", "longitude", "phone", "whatsapp", "email", "directions", "directionsEn", "parking", "parkingEn", "isMain", "active", "sortOrder"] as const;
@@ -159,18 +160,7 @@ export default function AdminLocation() {
 
         <div className="grid gap-6 lg:grid-cols-2">
           <AreasEditor locationId={data.id} areas={data.areas} onChange={(areas) => setData({ ...data, areas })} notify={toast.show} />
-          <Panel title="Zonas de domicilio" description="Costo, pedido mínimo y tiempo. Se editan en la tarea 5 (pedidos).">
-            {data.deliveryZones.length === 0 ? <p className="text-sm text-muted">Sin zonas de domicilio.</p> : (
-              <ul className="divide-y divide-line text-sm">
-                {data.deliveryZones.map((z) => (
-                  <li key={z.id} className="py-2">
-                    <div className="flex justify-between gap-3"><span className="font-medium">{z.name}</span><span className="tabular-nums">{formatCop(z.fee)}</span></div>
-                    <p className="text-[12px] text-muted">Mínimo {formatCop(z.minOrder)}{z.freeFrom ? ` · gratis desde ${formatCop(z.freeFrom)}` : ""} · {z.etaMinutes} min · {z.neighborhoods.join(", ")}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Panel>
+          <DeliveryZonesEditor locationId={data.id} zones={data.deliveryZones} onChange={(deliveryZones) => setData({ ...data, deliveryZones })} notify={toast.show} />
         </div>
 
         {!data.isMain && (

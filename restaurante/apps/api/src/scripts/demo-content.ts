@@ -347,7 +347,7 @@ export const GALLERY: { url: string; alt: string; altEn: string; category: "COMI
 ];
 
 export const COUPONS = [
-  { code: "BIENVENIDA10", description: "10 % en tu primer pedido directo (mínimo $40.000)", type: "PERCENT" as const, value: 10, minSubtotal: 40_000 },
+  { code: "BIENVENIDA10", description: "10 % en tu primer pedido directo (mínimo $40.000)", type: "PERCENT" as const, value: 10, minSubtotal: 40_000, firstOrderOnly: true },
   { code: "RECOGEENTIENDA", description: "$5.000 de descuento al recoger en la sede", type: "FIXED" as const, value: 5_000, minSubtotal: 30_000, orderType: "PICKUP" as const },
 ];
 

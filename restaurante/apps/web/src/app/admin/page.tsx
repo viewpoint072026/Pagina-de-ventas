@@ -90,7 +90,7 @@ export default function AdminSummary() {
               )}
             </Panel>
 
-            <Panel title="Pedidos en curso" description="Recibidos, en preparación, listos o en camino.">
+            <Panel title="Pedidos en curso" description="Recibidos, en preparación, listos o en camino." actions={<Link href="/admin/pedidos" className="text-[13px] font-semibold text-primary hover:underline">Ver tablero</Link>}>
               {s.orders.active.length === 0 ? (
                 <p className="text-sm text-muted">No hay pedidos en curso.</p>
               ) : (

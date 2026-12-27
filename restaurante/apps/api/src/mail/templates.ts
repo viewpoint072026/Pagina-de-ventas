@@ -1,9 +1,10 @@
 /**
  * Plantillas de correo transaccional en español e inglés (según el idioma del cliente).
  * HTML sencillo con estilos en línea (compatible con Gmail y Outlook) más versión de texto plano.
- * Reservas (tarea 4) y eventos y tarjetas de regalo (tarea 6) viven en sus propios archivos.
+ * Reservas (tarea 4), pedidos (tarea 5) y eventos y tarjetas de regalo (tarea 6) viven en sus propios archivos.
  */
 import { eventTemplates, type EventTemplateVars } from "./event-templates";
+import { orderTemplates, type OrderTemplateVars } from "./order-templates";
 import { reservationTemplates, type ReservationTemplateVars } from "./reservation-templates";
 
 export type MailLocale = "es" | "en";
@@ -14,7 +15,7 @@ export type TemplateVars = {
   welcome: Base & { name: string };
   passwordReset: Base & { name: string; url: string; minutes: number };
   passwordChanged: Base & { name: string; recoverUrl: string };
-} & ReservationTemplateVars & EventTemplateVars;
+} & ReservationTemplateVars & EventTemplateVars & OrderTemplateVars;
 export type TemplateName = keyof TemplateVars;
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -76,6 +77,7 @@ const templates: { [K in TemplateName]: (v: TemplateVars[K]) => Rendered } = {
         },
   ...reservationTemplates,
   ...eventTemplates,
+  ...orderTemplates,
 };
 
 export function renderTemplate<K extends TemplateName>(name: K, vars: TemplateVars[K]): Rendered {

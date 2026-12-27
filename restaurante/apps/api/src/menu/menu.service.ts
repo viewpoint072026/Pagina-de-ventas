@@ -129,10 +129,11 @@ export class MenuService {
 
   private presentGroup(g: ModifierGroup & { options: ModifierOption[] }, lang: Lang) {
     return {
+      id: g.id,
       name: tr(g.name, g.nameEn, lang),
       minSelect: g.minSelect,
       maxSelect: g.maxSelect,
-      options: g.options.map((o) => ({ name: tr(o.name, o.nameEn, lang), priceDelta: o.priceDelta, isDefault: o.isDefault })),
+      options: g.options.map((o) => ({ id: o.id, name: tr(o.name, o.nameEn, lang), priceDelta: o.priceDelta, isDefault: o.isDefault })),
     };
   }
 
