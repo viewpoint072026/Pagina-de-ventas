@@ -19,7 +19,7 @@ const NAV: { title: string; items: NavItem[] }[] = [
       { href: "/admin", label: "Resumen del día", icon: ChartIcon },
       { href: "/admin/reservas", label: "Reservas", icon: CalendarIcon },
       { href: "/admin/pedidos", label: "Pedidos", icon: BagIcon },
-      { href: "/admin/mensajes", label: "Mensajes", icon: ChatIcon, task: 7 },
+      { href: "/admin/mensajes", label: "Mensajes y boletín", icon: ChatIcon },
     ],
   },
   {
@@ -29,8 +29,9 @@ const NAV: { title: string; items: NavItem[] }[] = [
       { href: "/admin/eventos", label: "Eventos", icon: TicketIcon },
       { href: "/admin/tarjetas-regalo", label: "Tarjetas de regalo", icon: GiftIcon },
       { href: "/admin/cupones", label: "Cupones", icon: PercentIcon },
-      { href: "/admin/galeria", label: "Galería", icon: ImageIcon, task: 7 },
-      { href: "/admin/resenas", label: "Reseñas", icon: StarIcon, task: 7 },
+      { href: "/admin/resenas", label: "Reseñas", icon: StarIcon },
+      { href: "/admin/galeria", label: "Galería", icon: ImageIcon },
+      { href: "/admin/equipo", label: "Equipo", icon: FlameIcon },
     ],
   },
   {

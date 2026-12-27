@@ -81,13 +81,469 @@
     "lead": "Abrimos con el primer café de la mañana y cerramos con la última brasa. Un mismo lugar para desayunar, almorzar rápido o celebrar con un menú de degustación.",
     "momentsTitle": "Un restaurante para cada momento del día",
     "moments": [
-      { "time": "7:00 – 11:30", "name": "Café", "text": "Café colombiano de origen, pan de masa madre recién horneado y desayunos sin afán." },
-      { "time": "12:00 – 15:00", "name": "Almuerzo", "text": "Menú del día, bowls y hamburguesas a la leña. Para comer aquí o recoger en 15 minutos." },
-      { "time": "18:00 – 23:00", "name": "Cena", "text": "Menú de degustación de siete tiempos, maridaje y coctelería de autor alrededor del fuego." }
+      {
+        "time": "7:00 – 11:30",
+        "name": "Café",
+        "text": "Café colombiano de origen, pan de masa madre recién horneado y desayunos sin afán."
+      },
+      {
+        "time": "12:00 – 15:00",
+        "name": "Almuerzo",
+        "text": "Menú del día, bowls y hamburguesas a la leña. Para comer aquí o recoger en 15 minutos."
+      },
+      {
+        "time": "18:00 – 23:00",
+        "name": "Cena",
+        "text": "Menú de degustación de siete tiempos, maridaje y coctelería de autor alrededor del fuego."
+      }
     ],
     "directTitle": "Pide directo y ahorra",
     "directText": "Las apps de domicilios cobran entre 15 % y 35 % por pedido. Pidiendo en nuestra web o por WhatsApp pagas menos y apoyas la cocina local.",
-    "comingSoon": "Estamos preparando el resto del sitio: menú, reservas, pedidos y eventos llegan muy pronto."
+    "ratingBadge": "{average} de 5 · {count} reseñas",
+    "info": {
+      "address": "Dirección",
+      "hours": "Horario de hoy",
+      "closedToday": "Hoy cerramos",
+      "contact": "Reservas y pedidos",
+      "allLocations": "Ver todas las sedes"
+    },
+    "dishOfMonth": {
+      "eyebrow": "Plato del mes",
+      "text": "Cada mes la cocina elige un plato para celebrar el producto de temporada. Pídelo antes de que se acabe.",
+      "cta": "Pedir este plato"
+    },
+    "popular": {
+      "eyebrow": "Lo que más se pide",
+      "title": "Los favoritos de la casa",
+      "cta": "Ver el menú completo"
+    },
+    "menuPreview": {
+      "eyebrow": "La carta",
+      "title": "Un vistazo al menú",
+      "lead": "Precios reales, sin PDF: así es más fácil elegir antes de venir o pedir a domicilio."
+    },
+    "tasting": {
+      "eyebrow": "Menú de degustación",
+      "perPerson": "por persona",
+      "pairing": "Maridaje opcional: {price}",
+      "cta": "Reservar la degustación"
+    },
+    "reviews": {
+      "eyebrow": "Lo que dicen",
+      "title": "Reseñas de nuestros clientes",
+      "cta": "Leer todas las reseñas"
+    },
+    "events": {
+      "eyebrow": "Agenda",
+      "title": "Próximos eventos",
+      "cta": "Ver todos los eventos",
+      "free": "Entrada libre",
+      "from": "Desde {price}"
+    },
+    "gallery": {
+      "eyebrow": "Galería",
+      "title": "Fuego, mesa y sobremesa",
+      "cta": "Ver la galería"
+    },
+    "story": {
+      "eyebrow": "Nuestra historia",
+      "title": "Cocinamos Colombia con fuego",
+      "text": "Casa Leña nació alrededor de un horno de leña en Chapinero. Compramos directo a fincas y pescadores, horneamos el pan cada madrugada y dejamos que el fuego haga el resto.",
+      "cta": "Conoce al equipo"
+    },
+    "location": {
+      "eyebrow": "Visítanos",
+      "title": "Dónde estamos",
+      "lead": "Fácil de llegar, con parqueadero aliado y a pocas cuadras de TransMilenio."
+    }
+  },
+  "about": {
+    "title": "Nosotros",
+    "lead": "Somos un restaurante de barrio que abre todo el día: café de especialidad por la mañana, almuerzo honesto al mediodía y cocina de fuego en la noche.",
+    "storyEyebrow": "Desde 2019",
+    "storyTitle": "Un horno de leña, una mesa larga y muchas ganas",
+    "story": [
+      "Casa Leña empezó como un sueño de tres amigos que querían cocinar como en las fincas de sus abuelos: con leña, con paciencia y con lo que da la tierra en cada temporada.",
+      "Abrimos en una casa antigua de Chapinero con un horno que construimos a mano. Por la mañana sale el pan de masa madre; al mediodía, el menú del día; y en la noche el fuego se vuelve protagonista con un menú de degustación que recorre las regiones de Colombia.",
+      "Hoy tenemos dos sedes y un equipo de más de cuarenta personas, pero seguimos comprando directo a productores, horneando cada madrugada y atendiendo como si fuera nuestra casa."
+    ],
+    "values": [
+      {
+        "title": "Producto local",
+        "text": "Más del 80 % de lo que cocinamos viene de fincas, pescadores y tostadores colombianos con los que trabajamos directo."
+      },
+      {
+        "title": "Fuego y tiempo",
+        "text": "Leña, carbón y ceniza. Fermentamos, ahumamos y maduramos en casa: la paciencia también es un ingrediente."
+      },
+      {
+        "title": "Precio justo",
+        "text": "Pagamos bien a quienes nos proveen y cobramos lo justo. Por eso preferimos que pidas directo y no por apps."
+      }
+    ],
+    "teamEyebrow": "El equipo",
+    "teamTitle": "Las manos detrás del fuego",
+    "suppliersEyebrow": "Proveedores",
+    "suppliersTitle": "Lo compramos a quien lo cultiva",
+    "suppliers": [
+      {
+        "name": "Finca La Esperanza",
+        "place": "Pitalito, Huila",
+        "product": "Café de especialidad"
+      },
+      {
+        "name": "Asociación de pescadores de Bahía Solano",
+        "place": "Chocó",
+        "product": "Pesca artesanal del Pacífico"
+      },
+      {
+        "name": "Granja Los Arrayanes",
+        "place": "Sopó, Cundinamarca",
+        "product": "Lácteos y huevos de pastoreo"
+      },
+      {
+        "name": "Cacao de Tumaco",
+        "place": "Nariño",
+        "product": "Cacao fino de aroma"
+      }
+    ],
+    "pressEyebrow": "Prensa y premios",
+    "pressTitle": "Lo que se ha dicho de nosotros",
+    "press": [
+      {
+        "outlet": "Revista Sabores (demo)",
+        "quote": "Uno de los hornos de leña más honestos de Bogotá.",
+        "year": "2025"
+      },
+      {
+        "outlet": "Guía Gastronómica Bogotá (demo)",
+        "quote": "Mejor desayuno de Chapinero.",
+        "year": "2024"
+      },
+      {
+        "outlet": "Premios Mesa Colombiana (demo)",
+        "quote": "Finalista: cocina de producto local.",
+        "year": "2024"
+      }
+    ],
+    "ctaTitle": "Ven a conocernos",
+    "ctaText": "Reserva tu mesa o pide a domicilio. Y si quieres celebrar algo especial, armamos el evento contigo."
+  },
+  "gallery": {
+    "title": "Galería",
+    "lead": "La comida, el lugar y los eventos de Casa Leña. Toca una foto para verla en grande.",
+    "all": "Todas",
+    "filterLabel": "Filtrar fotos",
+    "categories": {
+      "COMIDA": "Comida",
+      "LUGAR": "El lugar",
+      "EVENTOS": "Eventos"
+    },
+    "open": "Ampliar: {alt}",
+    "viewer": "Visor de fotos",
+    "close": "Cerrar",
+    "prev": "Foto anterior",
+    "next": "Foto siguiente",
+    "counter": "{n} de {total}",
+    "empty": "Pronto subiremos fotos."
+  },
+  "reviews": {
+    "title": "Reseñas",
+    "lead": "Opiniones reales de quienes nos visitan. Publicamos todas las reseñas que cumplen nuestras normas, buenas y no tan buenas.",
+    "outOf": "de 5",
+    "basedOn": "{count} reseñas",
+    "filterLabel": "Filtrar por calificación",
+    "all": "Todas",
+    "stars": "{n} estrellas",
+    "oneStar": "1 estrella",
+    "ratingLabel": "{n} de 5 estrellas",
+    "reply": "Respuesta de {name}",
+    "fromGoogle": "Reseña de Google",
+    "inEnglish": "Escrita en inglés",
+    "prev": "Anteriores",
+    "next": "Siguientes",
+    "page": "Página {page} de {pages}",
+    "empty": "Aún no hay reseñas con esta calificación.",
+    "writeEyebrow": "Tu opinión cuenta",
+    "writeTitle": "Deja tu reseña",
+    "writeLead": "Revisamos cada reseña antes de publicarla (normalmente en menos de 24 horas). No editamos lo que escribes.",
+    "googleCta": "Reseñar en Google",
+    "form": {
+      "name": "Tu nombre",
+      "namePlaceholder": "Así aparecerá en la reseña",
+      "rating": "Calificación",
+      "title": "Título (opcional)",
+      "titlePlaceholder": "Resume tu visita",
+      "body": "Tu reseña",
+      "bodyPlaceholder": "¿Qué pediste? ¿Cómo te atendieron?",
+      "submit": "Enviar reseña",
+      "success": "¡Gracias por tu reseña!",
+      "successText": "La publicaremos cuando la revisemos. Normalmente tarda menos de un día.",
+      "another": "Escribir otra"
+    }
+  },
+  "locations": {
+    "title": "Sedes y horarios",
+    "lead": "Encuentra la sede más cercana, su horario de hoy y cómo llegar.",
+    "main": "Sede principal",
+    "hours": "Horario",
+    "today": "Hoy",
+    "closed": "Cerrado",
+    "special": "Fechas especiales",
+    "specialClosed": "Cerrado",
+    "directions": "Cómo llegar",
+    "parking": "Parqueadero",
+    "map": "Mapa de {name}",
+    "openMap": "Abrir en el mapa",
+    "contact": "Contacto"
+  },
+  "contact": {
+    "title": "Contacto",
+    "lead": "Escríbenos por el medio que prefieras. Por WhatsApp respondemos más rápido.",
+    "channels": "Canales directos",
+    "whatsappText": "Respuesta en minutos, de 7:00 a. m. a 10:00 p. m.",
+    "phoneText": "Reservas y pedidos por teléfono.",
+    "emailText": "Para proveedores, prensa y trabajo.",
+    "formTitle": "Envíanos un mensaje",
+    "formLead": "Te respondemos al correo en máximo un día hábil.",
+    "eventsHint": "¿Quieres celebrar un cumpleaños o un evento de empresa? Cuéntanos fecha y número de personas.",
+    "form": {
+      "name": "Nombre",
+      "email": "Correo electrónico",
+      "phone": "Celular (opcional)",
+      "subject": "Asunto",
+      "message": "Mensaje",
+      "messagePlaceholder": "Cuéntanos en qué te ayudamos",
+      "submit": "Enviar mensaje",
+      "success": "Mensaje enviado",
+      "successText": "Gracias por escribirnos. Te responderemos pronto al correo que nos dejaste.",
+      "another": "Enviar otro mensaje"
+    },
+    "subjects": {
+      "general": "Consulta general",
+      "reservas": "Reservas",
+      "pedidos": "Pedidos y domicilios",
+      "eventos": "Eventos y celebraciones",
+      "trabajo": "Trabaja con nosotros",
+      "proveedores": "Proveedores",
+      "prensa": "Prensa"
+    }
+  },
+  "forms": {
+    "privacyPrefix": "Acepto la",
+    "privacyLink": "política de tratamiento de datos personales",
+    "privacyRequired": "Debes aceptar la política de tratamiento de datos.",
+    "required": "Este campo es obligatorio.",
+    "invalidEmail": "Escribe un correo válido.",
+    "sending": "Enviando…",
+    "error": "No pudimos enviarlo. Inténtalo de nuevo en un momento.",
+    "honeypot": "Deja este campo vacío"
+  },
+  "newsletter": {
+    "title": "Recibe el plato del mes",
+    "text": "Un correo al mes con novedades, eventos y ofertas para pedidos directos. Sin spam.",
+    "label": "Tu correo",
+    "placeholder": "tucorreo@ejemplo.com",
+    "submit": "Suscribirme",
+    "success": "¡Listo! Revisa tu correo para ver el mensaje de bienvenida."
+  },
+  "faq": {
+    "title": "Preguntas frecuentes",
+    "lead": "Lo que más nos preguntan sobre reservas, pedidos, alergias y eventos.",
+    "groups": [
+      {
+        "title": "Reservas",
+        "items": [
+          {
+            "q": "¿Necesito reservar?",
+            "a": "Para el almuerzo no es necesario. Para la cena y el menú de degustación sí lo recomendamos, sobre todo de jueves a sábado."
+          },
+          {
+            "q": "¿Puedo cambiar o cancelar mi reserva?",
+            "a": "Sí. En el correo de confirmación encuentras un enlace para cambiarla o cancelarla. También puedes escribirnos por WhatsApp."
+          },
+          {
+            "q": "¿Cuánto tiempo guardan la mesa?",
+            "a": "Guardamos la mesa 15 minutos. Si vas a llegar tarde, avísanos por WhatsApp y hacemos lo posible por mantenerla."
+          },
+          {
+            "q": "¿Qué pasa si no hay cupo?",
+            "a": "Puedes anotarte en la lista de espera: te avisamos por WhatsApp si se libera una mesa."
+          }
+        ]
+      },
+      {
+        "title": "Pedidos y domicilios",
+        "items": [
+          {
+            "q": "¿Hasta dónde llevan domicilios?",
+            "a": "Cubrimos varias zonas de Bogotá y Medellín. Al escribir tu dirección en el pedido te mostramos el costo de envío y el pedido mínimo."
+          },
+          {
+            "q": "¿Por qué pedir directo y no por apps?",
+            "a": "Las apps cobran al restaurante entre 15 % y 35 % de cada pedido. Pidiendo en nuestra web o por WhatsApp te sale mejor y el dinero llega completo a la cocina."
+          },
+          {
+            "q": "¿Qué medios de pago aceptan?",
+            "a": "Tarjetas débito y crédito, PSE, Nequi y efectivo contra entrega, según la pasarela activa."
+          },
+          {
+            "q": "¿Puedo programar un pedido?",
+            "a": "Sí, puedes elegir la hora de entrega o de recogida al hacer el pedido."
+          }
+        ]
+      },
+      {
+        "title": "Alergias y dietas",
+        "items": [
+          {
+            "q": "¿Tienen opciones vegetarianas, veganas y sin gluten?",
+            "a": "Sí. En el menú cada plato tiene sus etiquetas y puedes filtrar por dieta y por alérgenos."
+          },
+          {
+            "q": "Tengo una alergia, ¿qué hago?",
+            "a": "Escríbela en las notas de la reserva o del pedido y avísale a tu mesero. Cocinamos en una cocina compartida, así que no podemos garantizar la ausencia total de trazas."
+          }
+        ]
+      },
+      {
+        "title": "Visita y eventos",
+        "items": [
+          {
+            "q": "¿Hay parqueadero?",
+            "a": "Tenemos convenio con un parqueadero cercano. En la página de sedes encuentras los detalles de cada una."
+          },
+          {
+            "q": "¿Se admiten mascotas?",
+            "a": "Sí, en la terraza son bienvenidas."
+          },
+          {
+            "q": "¿Organizan eventos privados?",
+            "a": "Sí: cumpleaños, cenas de empresa y celebraciones de 10 a 80 personas. Escríbenos desde la página de eventos privados o de contacto."
+          },
+          {
+            "q": "¿Venden tarjetas de regalo?",
+            "a": "Sí, puedes comprarlas en línea y enviarlas por correo a quien quieras."
+          }
+        ]
+      }
+    ],
+    "stillTitle": "¿No encontraste tu respuesta?",
+    "stillText": "Escríbenos y te ayudamos."
+  },
+  "legal": {
+    "updated": "Última actualización: {date}",
+    "template": "Texto modelo para la demostración. Antes de publicar el sitio, haz que un abogado lo revise y lo ajuste a tu negocio.",
+    "terms": {
+      "title": "Términos y condiciones",
+      "lead": "Condiciones de uso del sitio web y de los servicios de reservas, pedidos, eventos y tarjetas de regalo de {name}.",
+      "sections": [
+        {
+          "title": "1. Quiénes somos",
+          "body": "Este sitio es operado por {legalName}, NIT {nit}, con domicilio en {address}. Puedes contactarnos en {email} o al {phone}."
+        },
+        {
+          "title": "2. Uso del sitio",
+          "body": "Al usar este sitio aceptas estos términos. Te comprometes a dar información verdadera y a no usar el sitio para fines ilícitos o que afecten su funcionamiento."
+        },
+        {
+          "title": "3. Precios y disponibilidad",
+          "body": "Los precios están en pesos colombianos e incluyen los impuestos aplicables (impuesto al consumo). Pueden cambiar sin previo aviso, pero respetamos el precio que aparecía al confirmar tu pedido. Algunos platos dependen de la temporada y pueden agotarse."
+        },
+        {
+          "title": "4. Pedidos y pagos",
+          "body": "El pedido se entiende aceptado cuando recibes la confirmación. Los pagos en línea se procesan con pasarelas certificadas; nunca guardamos los datos de tu tarjeta. El costo del domicilio y el tiempo estimado se informan antes de pagar."
+        },
+        {
+          "title": "5. Cambios, cancelaciones y retracto",
+          "body": "Por tratarse de alimentos perecederos preparados al momento, el derecho de retracto no aplica (artículo 47 de la Ley 1480 de 2011). Si tu pedido llega incompleto o con un problema de calidad, escríbenos dentro de las 24 horas siguientes y lo solucionamos con reposición o reembolso."
+        },
+        {
+          "title": "6. Reservas",
+          "body": "Guardamos la mesa 15 minutos después de la hora reservada. Para grupos grandes o el menú de degustación podemos pedir un anticipo, que se devuelve si cancelas con al menos 24 horas de antelación."
+        },
+        {
+          "title": "7. Eventos y tarjetas de regalo",
+          "body": "Las condiciones de cada evento (cupos, anticipos y cancelación) aparecen en su ficha. Las tarjetas de regalo tienen la vigencia indicada al comprarlas, no son reembolsables en dinero y se pueden usar en cualquier sede."
+        },
+        {
+          "title": "8. Reseñas y contenido de usuarios",
+          "body": "Las reseñas se moderan antes de publicarse. No publicamos contenido ofensivo, discriminatorio, con datos personales de terceros o publicidad. Nos reservamos el derecho de responderlas públicamente."
+        },
+        {
+          "title": "9. Propiedad intelectual",
+          "body": "La marca, los textos, el diseño y las fotos del sitio pertenecen a {legalName} o a sus autores y no pueden usarse sin autorización."
+        },
+        {
+          "title": "10. Ley aplicable y quejas",
+          "body": "Estos términos se rigen por las leyes de Colombia, en especial la Ley 1480 de 2011 (Estatuto del Consumidor) y la Ley 527 de 1999 (comercio electrónico). Puedes presentar peticiones, quejas o reclamos en {email}; también puedes acudir a la Superintendencia de Industria y Comercio."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Política de privacidad",
+      "lead": "Cómo usamos los datos que nos das en este sitio y las cookies que usa.",
+      "sections": [
+        {
+          "title": "1. Qué datos recogemos",
+          "body": "Nombre, correo, celular y dirección cuando reservas, pides, te registras, te suscribes al boletín o nos escribes. También datos técnicos básicos (navegador, páginas visitadas) para que el sitio funcione y sea seguro."
+        },
+        {
+          "title": "2. Para qué los usamos",
+          "body": "Para gestionar tus reservas y pedidos, enviarte confirmaciones, responder tus mensajes, mejorar el servicio y, si lo autorizas, enviarte el boletín. No vendemos tus datos."
+        },
+        {
+          "title": "3. Con quién los compartimos",
+          "body": "Solo con proveedores necesarios para prestar el servicio: pasarelas de pago, envío de correos, alojamiento del sitio y domiciliarios (solo nombre, dirección y teléfono del pedido). Todos están obligados a protegerlos."
+        },
+        {
+          "title": "4. Cookies",
+          "body": "Usamos cookies esenciales para tu sesión, el idioma y el carrito. No usamos cookies de publicidad de terceros."
+        },
+        {
+          "title": "5. Cuánto tiempo los guardamos",
+          "body": "Mientras tengas una relación con nosotros y durante el tiempo que exige la ley (por ejemplo, la información contable y de facturación)."
+        },
+        {
+          "title": "6. Tus derechos",
+          "body": "Puedes conocer, actualizar, rectificar y pedir que eliminemos tus datos, o revocar tu autorización, escribiendo a {email}. Los detalles están en nuestra política de tratamiento de datos (Habeas Data)."
+        }
+      ]
+    },
+    "habeasData": {
+      "title": "Política de tratamiento de datos personales",
+      "lead": "En cumplimiento de la Ley 1581 de 2012 y el Decreto 1074 de 2015 (que compiló el Decreto 1377 de 2013).",
+      "sections": [
+        {
+          "title": "1. Responsable del tratamiento",
+          "body": "{legalName}, NIT {nit}, domicilio en {address}, correo {email}, teléfono {phone}."
+        },
+        {
+          "title": "2. Tratamiento y finalidades",
+          "body": "Recogemos, almacenamos, usamos y circulamos tus datos para: gestionar reservas, pedidos, eventos y tarjetas de regalo; atender peticiones, quejas y reclamos; enviar comunicaciones del servicio; enviarte el boletín y promociones si lo autorizaste; cumplir obligaciones legales y contables; y mejorar nuestros servicios."
+        },
+        {
+          "title": "3. Datos sensibles y de menores",
+          "body": "No pedimos datos sensibles. Si nos cuentas una alergia o condición de salud para preparar tu comida, la usamos solo con ese fin y no es obligatorio darla. No recogemos datos de menores de edad sin autorización de su representante."
+        },
+        {
+          "title": "4. Derechos del titular",
+          "body": "Como titular puedes: conocer, actualizar y rectificar tus datos; pedir prueba de la autorización; ser informado del uso que les damos; presentar quejas ante la Superintendencia de Industria y Comercio; revocar la autorización o pedir la supresión cuando no exista un deber legal de conservarlos; y acceder gratis a tus datos."
+        },
+        {
+          "title": "5. Cómo ejercer tus derechos",
+          "body": "Escribe a {email} con tu nombre, documento, la solicitud y un medio de respuesta. Las consultas se responden en máximo 10 días hábiles y los reclamos en máximo 15 días hábiles, prorrogables según la ley."
+        },
+        {
+          "title": "6. Boletín",
+          "body": "Puedes darte de baja del boletín en cualquier momento escribiéndonos o respondiendo cualquiera de nuestros correos."
+        },
+        {
+          "title": "7. Vigencia",
+          "body": "Esta política rige desde su publicación. Los datos se conservarán mientras sean necesarios para las finalidades descritas. Cualquier cambio importante se informará en este sitio."
+        }
+      ]
+    }
   },
   "comingSoon": {
     "eyebrow": "Próximamente",
